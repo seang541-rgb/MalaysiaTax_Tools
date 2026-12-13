@@ -127,8 +127,8 @@
   },
   "reliefs": {
     "housing_loan_upper": "Eligible first home interest above RM500,000 to RM750,000",
-    "checkLimit": "This estimate uses RM6,000. Published limits differ. Confirm with HASiL.",
-    "learning_disability": "Eligible learning disability assessment & intervention",
+    "medicalPool": "Enter actual eligible expenses. The RM10,000 medical limit is shared across self, spouse and children.",
+    "learning_disability": "Learning disability diagnosis, early intervention and rehabilitation for children aged 18 or below",
     "tourism": "Eligible Malaysian attraction, arts & culture admission",
     "support_equipment": "Disability support equipment",
     "child_pre_u": "Child in full-time pre-university education",

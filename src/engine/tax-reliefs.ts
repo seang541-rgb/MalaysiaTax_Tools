@@ -1,8 +1,11 @@
 import { ReliefDefinition } from "./types";
 
+export const FINANCE_ACT_2025 = "https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/3276537_BI/Act%20874%20-%20FINANCE%20ACT%202025.pdf";
+
 // YA2025 relief caps verified against LHDN BE2025 notes, TP1 2025 notes,
 // Public Ruling 7/2025, and LHDN tax relief guidance.
 export const TAX_RELIEFS_YA2025: ReliefDefinition[] = [
+  { id: "learning_disability", maxAmount: 6000, category: "medical" },
   { id: "individual", maxAmount: 9000, category: "personal" },
   { id: "disabled_individual", maxAmount: 7000, category: "personal" },
   { id: "spouse", maxAmount: 4000, category: "family" },
@@ -65,7 +68,8 @@ export const TAX_RELIEFS_YA2026: ReliefDefinition[] = [
   { id: "childcare_fees", maxAmount: 3000, category: "family" },
   { id: "breastfeeding_equipment", maxAmount: 1000, category: "family" },
   { id: "parents_medical", maxAmount: 8000, category: "medical" },
-  { id: "learning_disability", maxAmount: 6000, category: "medical" },
+  // Act 874, sections 3(1) and 6(a)(iii), effective YA2026.
+  { id: "learning_disability", maxAmount: 10000, category: "medical" },
   { id: "support_equipment", maxAmount: 6000, category: "medical" },
   { id: "tourism", maxAmount: 1000, category: "lifestyle" },
   { id: "child_pre_u", maxAmount: 2000, category: "family" },
@@ -87,7 +91,7 @@ const RELIEF_RULE_SETS: Record<
     yearOfAssessment: 2026,
     reliefs: TAX_RELIEFS_YA2026,
     reviewed: "2026-12",
-    sources: ["https://taxsummaries.pwc.com/malaysia/individual/deductions"],
+    sources: [FINANCE_ACT_2025, "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html"],
   },
   2025: {
     yearOfAssessment: 2025,

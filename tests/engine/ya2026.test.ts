@@ -35,7 +35,7 @@ it("respects medical, screening and self education caps", () => {
     }).totalReliefs,
   ).toBe(17000);
   expect(run({ learning_disability: 9000, tourism: 2000 }).totalReliefs).toBe(
-    7000,
+    10000,
   );
   expect(run({ tourism: 1000 }, 2025).totalReliefs).toBe(0);
 });
@@ -84,4 +84,13 @@ it.each([
     zakatAmount: 0,
   });
   expect(tax.taxBeforeRebate).toBe(expected);
+});
+
+it.each([[2025,6000],[2026,10000]])("ITA 46(1)(ha) cap and shared medical ceiling in YA%i",(year,cap)=>{
+  expect(run({learning_disability:12000},year).totalReliefs).toBe(cap);
+  expect(run({learning_disability:3250},year).totalReliefs).toBe(3250);
+  expect(run({learning_disability:9000,medical_serious_disease:6000},year).totalReliefs).toBe(10000);
+});
+it("allows the full 9000 expense in YA2026 before the overall cap",()=>{
+  expect(run({learning_disability:9000}).totalReliefs).toBe(9000);
 });

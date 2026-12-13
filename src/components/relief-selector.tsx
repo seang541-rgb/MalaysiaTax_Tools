@@ -12,7 +12,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ReliefClaim, ReliefDefinition } from "@/engine/types";
-import { getReliefDefinitions } from "@/engine/tax-reliefs";
+import { FINANCE_ACT_2025, getReliefDefinitions } from "@/engine/tax-reliefs";
 
 interface ReliefSelectorProps {
   yearOfAssessment: number;
@@ -159,11 +159,10 @@ export function ReliefSelector({
                           ({tCommon("max")} RM{def.maxAmount.toLocaleString()})
                         </span>
                       </Label>
-                      {checked &&
-                        yearOfAssessment === 2026 &&
-                        def.id === "learning_disability" && (
+                      {def.id === "learning_disability" && (
                           <p className="text-xs text-muted-foreground">
-                            {t("checkLimit")}
+                            {t("medicalPool")}{" "}
+                            <a className="underline" href={FINANCE_ACT_2025+"#page=7"} target="_blank" rel="noopener noreferrer">Act 874 §6(a)(iii)</a>
                           </p>
                         )}
                       {checked && def.id === "child_under_18" && (

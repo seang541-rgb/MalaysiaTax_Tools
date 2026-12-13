@@ -1,3 +1,4 @@
+import { FINANCE_ACT_2025 } from "@/engine/tax-reliefs";
 /**
  * Central registry of authoritative sources and "last verified" dates for
  * each tax topic. Surfaced in the UI via <SourceNote topic="..."/> so every
@@ -36,6 +37,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
   personal: {
     verified: "2026-12",
     sources: [
+      { label: "Act 874 §§ 3(1), 6(a)(iii)", url: FINANCE_ACT_2025 + "#page=7" },
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
       { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
@@ -93,6 +95,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
   "sole-proprietor": {
     verified: "2026-12",
     sources: [
+      { label: "Act 874 §§ 3(1), 6(a)(iii)", url: FINANCE_ACT_2025 + "#page=7" },
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
       { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
@@ -115,6 +118,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     verified: "2026-12",
     rulePeriod: "YA 2026",
     sources: [
+      { label: "Act 874 §§ 3(1), 6(a)(iii)", url: FINANCE_ACT_2025 + "#page=7" },
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
       { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
@@ -146,6 +150,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     reviewedLabel: "comparisonRules",
     rulePeriod: "YA 2026",
     sources: [
+      { label: "Act 874 §§ 3(1), 6(a)(iii)", url: FINANCE_ACT_2025 + "#page=7" },
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
       { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },

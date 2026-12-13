@@ -37,12 +37,14 @@ function calculateReliefs(
     }
     amounts.set(key, Math.min(sum, cap));
   }
+  // Section 46(1)(ha) shares the medical ceiling in both supported years.
+  pool("screening", 1000, ["medical_examination", "mental_health"]);
+  pool("health", 10000, ["medical_serious_disease", "medical_fertility",
+    "medical_vaccination", "dental_examination", "screening", "learning_disability"]);
   if (yearOfAssessment === 2026) {
     // Only one first home qualifies. Prefer the stricter tier for conflicting inputs.
     if(amounts.has("housing_loan_upper")) amounts.delete("housing_loan_interest");
-    pool("screening", 1000, ["medical_examination", "mental_health"]);
-    pool("health", 10000, ["medical_serious_disease", "medical_fertility",
-      "medical_vaccination", "dental_examination", "screening", "learning_disability"]);
+
     pool("education", 7000, ["education_self", "upskilling"]);
   }
   return [...amounts.values()].reduce((a, b) => a + b, 0);

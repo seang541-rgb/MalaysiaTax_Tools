@@ -127,8 +127,8 @@
   },
   "reliefs": {
     "housing_loan_upper": "合资格首住房贷款利息，房价超过 RM500,000 至 RM750,000",
-    "checkLimit": "本估算暂按 RM6,000 上限。不同资料列出的限额不一致，请向 HASiL 核实。",
-    "learning_disability": "学习障碍评估与早期干预",
+    "medicalPool": "仅填实际合资格支出。与本人、配偶及子女其他合资格医疗费合计最高 RM10,000。",
+    "learning_disability": "18 岁及以下子女学习障碍诊断、早期干预及康复治疗",
     "tourism": "符合条件的马来西亚景点、文化艺术门票",
     "support_equipment": "残障辅助设备",
     "child_pre_u": "全日制大学预科子女",

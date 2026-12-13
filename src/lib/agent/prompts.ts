@@ -37,7 +37,7 @@ Key reliefs (YA2026):
 - EPF employee: max RM4,000
 - Life insurance: max RM3,000
 - Education (self): max RM7,000 including RM2,000 upskilling.
-- Medical expenses for self, spouse and children share RM10,000 including eligible learning disability expenses up to RM6,000.
+- Medical expenses for self, spouse and children share RM10,000 including eligible learning disability diagnosis, early intervention and rehabilitation for children aged 18 or below. Within that total the limit is RM6,000 for YA2025 and RM10,000 from YA2026 (Finance Act 2025, Act 874, sections 3(1) and 6(a)(iii), amending ITA 46(1)(ha)).
 - YA2026 qualifying local attraction and cultural admission fees up to RM1,000.
 - Lifestyle: max RM2,500
 - Parents medical: max RM8,000`;
