@@ -1,3 +1,4 @@
+import { billingName } from "@/lib/billing/environment";
 import { billingEnvironmentReady } from "@/lib/billing/environment";
 import { billingErrorResponse } from "@/lib/billing/errors";
 import { getBillingPack } from "@/lib/billing/plans";
@@ -24,7 +25,7 @@ function isMissingStripeResourceError(error: unknown): boolean {
 
 async function canReuseStripeCustomer(
   stripe: Stripe,
-  customerId: string | null
+  customerId: string | null,
 ): Promise<boolean> {
   if (!customerId) return false;
 
@@ -44,7 +45,11 @@ function shouldPersistNewCustomer(hasStoredCustomer: boolean): boolean {
 
 export async function POST(request: Request) {
   if (!billingEnvironmentReady()) {
-    return billingErrorResponse("CHECKOUT_UNAVAILABLE", 503, "Billing environment is not ready.");
+    return billingErrorResponse(
+      "CHECKOUT_UNAVAILABLE",
+      503,
+      "Billing environment is not ready.",
+    );
   }
   const supabase = await createSupabaseServerClient();
   const {
@@ -55,7 +60,7 @@ export async function POST(request: Request) {
     return billingErrorResponse(
       "AUTH_REQUIRED",
       401,
-      "Please sign in to buy credits."
+      "Please sign in to buy credits.",
     );
   }
 
@@ -65,7 +70,11 @@ export async function POST(request: Request) {
   > | null;
 
   if (!body) {
-    return billingErrorResponse("INVALID_PACK", 400, "Invalid checkout request.");
+    return billingErrorResponse(
+      "INVALID_PACK",
+      400,
+      "Invalid checkout request.",
+    );
   }
 
   const { packId, returnTo } = body;
@@ -81,25 +90,27 @@ export async function POST(request: Request) {
     return billingErrorResponse(
       "CHECKOUT_UNAVAILABLE",
       503,
-      "This credit pack is not configured yet."
+      "This credit pack is not configured yet.",
     );
   }
 
   const [{ createSupabaseAdminClient }, { createStripeClient }] =
-    await Promise.all([
-      import("@/lib/supabase/admin"),
-      import("@/lib/stripe"),
-    ]);
+    await Promise.all([import("@/lib/supabase/admin"), import("@/lib/stripe")]);
 
+  const attempt =
+    typeof body.attempt === "string" && /^[a-f0-9-]{36}$/.test(body.attempt)
+      ? user.id + "-" + pack.id + "-" + body.attempt
+      : null;
   const requestUrl = new URL(request.url);
-  const appUrl = process.env.VERCEL_ENV === "preview"
-    ? requestUrl.origin
-    : process.env.NEXT_PUBLIC_APP_URL ?? requestUrl.origin;
+  const appUrl =
+    process.env.VERCEL_ENV === "preview"
+      ? requestUrl.origin
+      : (process.env.NEXT_PUBLIC_APP_URL ?? requestUrl.origin);
   const admin = createSupabaseAdminClient();
   const stripe = createStripeClient();
 
   const { data: profile, error } = await admin
-    .from("profiles")
+    .from(billingName("profiles"))
     .select("stripe_customer_id,email")
     .eq("id", user.id)
     .maybeSingle();
@@ -110,22 +121,32 @@ export async function POST(request: Request) {
     typeof profile?.stripe_customer_id === "string"
       ? profile.stripe_customer_id
       : null;
-  const canReuseCustomer = await canReuseStripeCustomer(stripe, storedCustomerId);
+  const canReuseCustomer = await canReuseStripeCustomer(
+    stripe,
+    storedCustomerId,
+  );
   let customerId = canReuseCustomer ? storedCustomerId : null;
 
   if (!customerId) {
-    const customer = await stripe.customers.create({
+    const customerParams = {
       email: user.email,
       metadata: { user_id: user.id },
-    });
+    };
+    const customer = attempt
+      ? await stripe.customers.create(customerParams, {
+          idempotencyKey: "customer-" + attempt,
+        })
+      : await stripe.customers.create(customerParams);
     customerId = customer.id;
 
     if (shouldPersistNewCustomer(Boolean(storedCustomerId))) {
-      const { error: upsertError } = await admin.from("profiles").upsert({
-        id: user.id,
-        email: user.email,
-        stripe_customer_id: customerId,
-      });
+      const { error: upsertError } = await admin
+        .from(billingName("profiles"))
+        .upsert({
+          id: user.id,
+          email: user.email,
+          stripe_customer_id: customerId,
+        });
 
       if (upsertError) throw new Error(upsertError.message);
     }
@@ -141,7 +162,7 @@ export async function POST(request: Request) {
   const cancelUrl = new URL(`/${locale}/pricing`, appUrl);
   cancelUrl.searchParams.set("cancelled", "1");
 
-  const session = await stripe.checkout.sessions.create({
+  const checkout: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     customer: customerId,
     client_reference_id: user.id,
@@ -153,7 +174,12 @@ export async function POST(request: Request) {
       pack_id: pack.id,
       credits: String(pack.credits),
     },
-  });
+  };
+  const session = attempt
+    ? await stripe.checkout.sessions.create(checkout, {
+        idempotencyKey: "checkout-" + attempt,
+      })
+    : await stripe.checkout.sessions.create(checkout);
 
   return Response.json({ url: session.url });
 }

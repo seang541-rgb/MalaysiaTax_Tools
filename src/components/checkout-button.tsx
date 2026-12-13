@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AuthButton } from "./auth-button";
 import { ShoppingCart } from "lucide-react";
 
@@ -13,6 +13,7 @@ export function CheckoutButton({
   locale: string;
   label: string;
 }) {
+  const attempt = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,10 +50,11 @@ export function CheckoutButton({
         );
         return;
       }
+      attempt.current ??= crypto.randomUUID();
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId, locale }),
+        body: JSON.stringify({ packId, locale, attempt: attempt.current }),
       });
       if (res.status === 401) {
         setNeedsLogin(true);
@@ -67,6 +69,7 @@ export function CheckoutButton({
       }
       const data = await readCheckoutResponse(res);
       if (!res.ok || !data?.url) throw Error("checkout");
+      attempt.current=null;
       window.location.href = data.url;
     } catch {
       setError(

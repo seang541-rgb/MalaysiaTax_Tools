@@ -1,10 +1,10 @@
+import { billingName } from "@/lib/billing/environment";
 import {
   billingEnvironmentReady,
   matchesPaymentMode,
 } from "@/lib/billing/environment";
-import { getBillingPack } from "@/lib/billing/plans";
+import { settleCheckout } from "@/lib/billing/settle";
 import type Stripe from "stripe";
-import { grantCredits } from "@/lib/billing/credits";
 
 export async function POST(request: Request) {
   if (!billingEnvironmentReady()) {
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   }
   const admin = createSupabaseAdminClient();
   const { data: existing, error: lookupError } = await admin
-    .from("stripe_events")
+    .from(billingName("stripe_events"))
     .select("id")
     .eq("id", event.id)
     .maybeSingle();
@@ -59,10 +59,6 @@ export async function POST(request: Request) {
     event.type === "checkout.session.async_payment_succeeded"
   ) {
     const session = event.data.object as Stripe.Checkout.Session;
-    const userId = session.metadata?.user_id;
-    const credits = Number(session.metadata?.credits ?? 0);
-
-    const pack = getBillingPack(session.metadata?.pack_id ?? "");
     // Delayed methods settle in a separate, signed event.
     if (
       event.type === "checkout.session.completed" &&
@@ -70,41 +66,21 @@ export async function POST(request: Request) {
     ) {
       return Response.json({ received: true, pending: true });
     }
-    if (
-      !matchesPaymentMode(session.livemode) ||
-      session.payment_status !== "paid" ||
-      !userId ||
-      session.client_reference_id !== userId ||
-      session.mode !== "payment" ||
-      !pack ||
-      credits !== pack.credits ||
-      session.currency !== "myr" ||
-      session.amount_total !== pack.priceMyr * 100
-    ) {
+    if (!(await settleCheckout(session, event.id))) {
       return Response.json(
         { error: { code: "PAYMENT_NOT_CONFIRMED" } },
         { status: 400 },
       );
     }
-
-    await grantCredits({
-      userId,
-      amount: pack.credits,
-      stripeSessionId: session.id,
-      stripeEventId: event.id,
-      metadata: {
-        pack_id: session.metadata?.pack_id,
-        amount_total: session.amount_total,
-        currency: session.currency,
-      },
-    });
   }
 
-  const { error: insertError } = await admin.from("stripe_events").insert({
-    id: event.id,
-    type: event.type,
-    payload: event as unknown as Record<string, unknown>,
-  });
+  const { error: insertError } = await admin
+    .from(billingName("stripe_events"))
+    .insert({
+      id: event.id,
+      type: event.type,
+      payload: { id: event.id, type: event.type, livemode: event.livemode },
+    });
 
   if (insertError?.code === "23505") {
     return Response.json({ received: true, duplicate: true });

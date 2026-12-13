@@ -1,3 +1,4 @@
+import { billingName, usesSandboxTables } from "@/lib/billing/environment";
 import { BillingFeature } from "./plans";
 
 interface SupabaseError {
@@ -70,7 +71,7 @@ export async function getBalanceWithClient(
   userId: string
 ): Promise<number> {
   const { data, error } = await client
-    .from("credit_balances")
+    .from(billingName("credit_balances"))
     .select("balance")
     .eq("user_id", userId)
     .maybeSingle();
@@ -81,10 +82,10 @@ export async function getBalanceWithClient(
 
 export async function getWallet(userId: string) {
   const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
-  const { data, error } = await createSupabaseAdminClient().from("credit_balances")
+  const { data, error } = await createSupabaseAdminClient().from(billingName("credit_balances"))
     .select("balance,trials_remaining").eq("user_id", userId).maybeSingle();
   if (error) throw new Error(error.message);
-  return { balance: data?.balance ?? 0, trialsRemaining: data?.trials_remaining ?? 0 };
+  return { balance: data?.balance ?? 0, trialsRemaining: data?.trials_remaining ?? (usesSandboxTables() ? 5 : 0) };
 }
 
 export async function getBalance(userId: string): Promise<number> {
@@ -105,7 +106,7 @@ export async function grantCreditsWithClient(
     metadata: Record<string, unknown>;
   }
 ): Promise<number> {
-  const { data, error } = await client.rpc("grant_credits", {
+  const { data, error } = await client.rpc(billingName("grant_credits"), {
     p_user_id: input.userId,
     p_amount: input.amount,
     p_stripe_session_id: input.stripeSessionId,
@@ -141,7 +142,7 @@ export async function consumeCreditsWithClient(
     requestSummary: Record<string, unknown>;
   }
 ): Promise<Charge> {
-  const { data, error } = await client.rpc("use_feature", {
+  const { data, error } = await client.rpc(billingName("use_feature"), {
     p_user_id: input.userId,
     p_feature: input.feature,
     p_trial_only: input.trialOnly ?? false,
@@ -196,7 +197,7 @@ export async function refundCreditsWithClient(
     metadata: Record<string, unknown>;
   }
 ): Promise<number> {
-  const { data, error } = await client.rpc("reverse_feature", {
+  const { data, error } = await client.rpc(billingName("reverse_feature"), {
     p_user_id: input.userId,
     p_charge_id: input.chargeId,
     p_error_code: input.errorCode,

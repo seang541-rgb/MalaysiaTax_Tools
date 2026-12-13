@@ -18,11 +18,11 @@ it("rejects sandbox credentials and sandbox events on production", () => {
   expect(matchesPaymentMode(true)).toBe(true);
 });
 
-it("blocks preview checkout before authentication with a shared DB or live credentials", async () => {
+it("blocks preview checkout before authentication with an unknown DB or live credentials", async () => {
   vi.stubEnv("VERCEL_ENV", "preview");
   const { POST } = await import("@/app/api/billing/checkout/route");
   for (const [ref, key] of [
-    ["fqpgfpifbzaxnlyoykbh", "sk_test_fixture"],
+    ["unknown", "sk_test_fixture"],
     ["abcdefghijklmnopqrst", "sk_live_fixture"],
   ]) {
     vi.stubEnv("STRIPE_SECRET_KEY", key);

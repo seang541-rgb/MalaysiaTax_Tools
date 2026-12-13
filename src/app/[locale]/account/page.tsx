@@ -1,3 +1,4 @@
+import { billingName } from "@/lib/billing/environment";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { getWallet } from "@/lib/billing/credits";
@@ -24,7 +25,7 @@ export default async function AccountPage({
 
   const { balance, trialsRemaining } = await getWallet(user.id);
   const { data: transactions } = await supabase
-    .from("credit_transactions")
+    .from(billingName("credit_transactions"))
     .select("id,amount,kind,feature,description,created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })

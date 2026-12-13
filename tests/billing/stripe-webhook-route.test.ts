@@ -173,6 +173,18 @@ describe("stripe billing webhook route", () => {
     expect((await POST(webhookRequest())).status).toBe(200);
     expect(grantCreditsMock).toHaveBeenCalledTimes(1);
   });
+  it.each([
+    "checkout.session.expired",
+    "checkout.session.async_payment_failed",
+    "payment_intent.payment_failed",
+    "payment_intent.canceled",
+  ])("never grants for %s", async (type) => {
+    constructEventMock.mockReturnValue({ ...checkoutCompletedEvent(), type });
+    const { POST } = await import("@/app/api/billing/stripe/webhook/route");
+    expect((await POST(webhookRequest())).status).toBe(200);
+    expect(grantCreditsMock).not.toHaveBeenCalled();
+  });
+
   it("rejects invalid signatures", async () => {
     constructEventMock.mockImplementation(() => {
       throw Error("signature");
