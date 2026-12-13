@@ -8,7 +8,9 @@ import { PasswordInput } from "./password-input";
 
 type AuthMode = "signIn" | "signUp" | "forgotPassword";
 
-export function AuthButton() {
+export function AuthButton({
+  offerTrial = false,
+}: { offerTrial?: boolean } = {}) {
   const t = useTranslations("auth");
   const supabase = useMemo(() => {
     if (
@@ -78,7 +80,7 @@ export function AuthButton() {
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setEmail(session?.user.email ?? null);
-      }
+      },
     );
 
     return () => listener.subscription.unsubscribe();
@@ -101,7 +103,10 @@ export function AuthButton() {
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase) { setError(t("offline")); return; }
+    if (!supabase) {
+      setError(t("offline"));
+      return;
+    }
 
     const nextEmail = formEmail.trim();
     if (!nextEmail) {
@@ -202,23 +207,29 @@ export function AuthButton() {
     <>
       <button
         type="button"
-        onClick={() => openAuthModal("signIn")}
+        onClick={() => openAuthModal(offerTrial ? "signUp" : "signIn")}
         className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-        title={t("signIn")}
-        aria-label={t("signIn")}
+        title={offerTrial ? t("startTrial") : t("signIn")}
+        aria-label={offerTrial ? t("startTrial") : t("signIn")}
       >
         <LogIn className="h-4 w-4" />
-        <span className="hidden sm:inline">{t("signIn")}</span>
+        <span>{offerTrial ? t("startTrial") : t("signIn")}</span>
       </button>
 
       {modalOpen ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
           role="dialog"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              closeAuthModal();
+            }
+          }}
           aria-modal="true"
           aria-labelledby="auth-dialog-title"
         >
-          <div className="auth-box w-full max-w-sm rounded-xl bg-card p-6 text-card-foreground shadow-lg">
+          <div className="auth-box text-left w-full max-w-sm rounded-xl bg-card p-6 text-card-foreground shadow-lg">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 id="auth-dialog-title" className="text-base font-semibold">
                 {mode === "signIn"
@@ -237,8 +248,23 @@ export function AuthButton() {
               </button>
             </div>
 
-            <form className="space-y-4" onSubmit={submitAuth}>
-              {!supabase && <p className="text-sm text-muted-foreground">{t("offline")}</p>}
+            {mode === "signUp" && (
+              <p className="mb-4 rounded-lg bg-accent p-3 text-sm text-accent-foreground">
+                {t("trialNote")}
+              </p>
+            )}
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                void submitAuth(event).catch(() => {
+                  setSubmitting(false);
+                  setError(t("authError"));
+                });
+              }}
+            >
+              {!supabase && (
+                <p className="text-sm text-muted-foreground">{t("offline")}</p>
+              )}
               {mode === "forgotPassword" ? (
                 <p className="text-sm text-muted-foreground">
                   {t("resetPasswordDesc")}
@@ -329,14 +355,14 @@ export function AuthButton() {
             <button
               type="button"
               onClick={() => {
-                setMode(mode === "signUp" ? "signIn" : "signUp");
+                setMode(mode === "signIn" ? "signUp" : "signIn");
                 setError(null);
                 setMessage(null);
                 setPassword("");
               }}
               className="mt-4 w-full rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              {mode === "signUp" ? t("switchToSignIn") : t("switchToSignUp")}
+              {mode === "signIn" ? t("switchToSignUp") : t("switchToSignIn")}
             </button>
           </div>
         </div>

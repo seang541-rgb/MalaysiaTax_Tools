@@ -36,7 +36,9 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
       }
 
       const data = await res.json();
-      return data.trialsRemaining > 0 || data.balance > 0 ? "ready" : "noCredits";
+      return data.trialsRemaining > 0 || data.balance > 0
+        ? "ready"
+        : "noCredits";
     } catch {
       return "auth";
     }
@@ -57,7 +59,6 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [readBalance]);
-
 
   useEffect(() => {
     if (!supabase) return;
@@ -100,7 +101,7 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           {status === "auth" ? (
             <div className="gate-login inline-flex justify-center rounded-md bg-primary text-primary-foreground px-4 py-2">
-              <AuthButton />
+              <AuthButton offerTrial />
             </div>
           ) : (
             <Link
@@ -110,16 +111,23 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
               {t("buyCredits")}
             </Link>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setStatus("checking");
-              void checkBalance();
-            }}
-            className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
-          >
-            {t("retry")}
-          </button>
+          {status === "auth" && (
+            <div className="flex justify-center rounded-lg border">
+              <AuthButton />
+            </div>
+          )}
+          {status !== "auth" && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("checking");
+                void checkBalance();
+              }}
+              className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+            >
+              {t("retry")}
+            </button>
+          )}
         </div>
       ) : null}
     </div>

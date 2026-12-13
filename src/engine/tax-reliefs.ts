@@ -60,6 +60,7 @@ export const TAX_RELIEFS_YA2026: ReliefDefinition[] = [
   { id: "socso_eis", maxAmount: 350, category: "contribution" },
   { id: "prs_annuity", maxAmount: 3000, category: "contribution" },
   { id: "sspn", maxAmount: 8000, category: "contribution" },
+  { id: "housing_loan_upper", maxAmount: 5000, category: "housing" },
   { id: "housing_loan_interest", maxAmount: 7000, category: "housing" },
   { id: "childcare_fees", maxAmount: 3000, category: "family" },
   { id: "breastfeeding_equipment", maxAmount: 1000, category: "family" },

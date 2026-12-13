@@ -11,6 +11,8 @@ import { AuthButton } from "@/components/auth-button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const authMessages: Record<string, string> = {
+  startTrial: "Start free trial",
+  trialNote: "5 shared uses",
   accountCreated:
     "Check your email. If no email arrives, try signing in with this address.",
   close: "Close",
@@ -102,6 +104,17 @@ describe("AuthButton", () => {
     vi.unstubAllGlobals();
   });
 
+  it("opens registration directly from the trial offer", async () => {
+    render(<AuthButton offerTrial />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Start free trial" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Create account" });
+    expect(within(dialog).getByText("5 shared uses")).toBeInTheDocument();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("signs in with email and password", async () => {
     render(<AuthButton />);
 
@@ -127,7 +140,7 @@ describe("AuthButton", () => {
     render(<AuthButton />);
 
     expect(
-      await screen.findByRole("button", { name: /^sign in$/i })
+      await screen.findByRole("button", { name: /^sign in$/i }),
     ).toBeInTheDocument();
   });
 
@@ -149,7 +162,7 @@ describe("AuthButton", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: /^sign in$/i }));
 
     expect(
-      await screen.findByText("The email or password is incorrect.")
+      await screen.findByText("The email or password is incorrect."),
     ).toBeInTheDocument();
   });
 
@@ -159,7 +172,7 @@ describe("AuthButton", () => {
       vi.fn(async () => ({
         json: async () => ({ registered: false }),
         ok: true,
-      }))
+      })),
     );
     render(<AuthButton />);
 
@@ -174,8 +187,8 @@ describe("AuthButton", () => {
     fireEvent.click(
       within(screen.getByRole("dialog", { name: /create account/i })).getByRole(
         "button",
-        { name: /^create account$/i }
-      )
+        { name: /^create account$/i },
+      ),
     );
 
     await waitFor(() => {
@@ -190,8 +203,8 @@ describe("AuthButton", () => {
     });
     expect(
       await screen.findByText(
-        "Check your email. If no email arrives, try signing in with this address."
-      )
+        "Check your email. If no email arrives, try signing in with this address.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -201,7 +214,7 @@ describe("AuthButton", () => {
       vi.fn(async () => ({
         json: async () => ({ registered: true }),
         ok: true,
-      }))
+      })),
     );
     render(<AuthButton />);
 
@@ -216,12 +229,14 @@ describe("AuthButton", () => {
     fireEvent.click(
       within(screen.getByRole("dialog", { name: /create account/i })).getByRole(
         "button",
-        { name: /^create account$/i }
-      )
+        { name: /^create account$/i },
+      ),
     );
 
     expect(
-      await screen.findByText("This email is already registered. Please sign in.")
+      await screen.findByText(
+        "This email is already registered. Please sign in.",
+      ),
     ).toBeInTheDocument();
     expect(signUpMock).not.toHaveBeenCalled();
   });
@@ -237,8 +252,8 @@ describe("AuthButton", () => {
     fireEvent.click(
       within(screen.getByRole("dialog", { name: /reset password/i })).getByRole(
         "button",
-        { name: /send reset link/i }
-      )
+        { name: /send reset link/i },
+      ),
     );
 
     await waitFor(() => {
@@ -246,13 +261,13 @@ describe("AuthButton", () => {
         "customer@example.com",
         {
           redirectTo: `${window.location.origin}/auth/confirm?next=%2Fen%2Faccount%3Freset_password%3D1`,
-        }
+        },
       );
     });
     expect(
       await screen.findByText(
-        "If this email has an account, a password reset link has been sent."
-      )
+        "If this email has an account, a password reset link has been sent.",
+      ),
     ).toBeInTheDocument();
   });
 

@@ -642,7 +642,7 @@
   display: block;
   margin-top: 12px;
 }
-.gate-login button {
+.gate-login > button {
   color: inherit;
 }
 .gate-login button span.hidden,

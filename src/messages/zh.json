@@ -126,6 +126,8 @@
     "housing": "住房"
   },
   "reliefs": {
+    "housing_loan_upper": "合资格首住房贷款利息，房价超过 RM500,000 至 RM750,000",
+    "checkLimit": "本估算暂按 RM6,000 上限。不同资料列出的限额不一致，请向 HASiL 核实。",
     "learning_disability": "学习障碍评估与早期干预",
     "tourism": "符合条件的马来西亚景点、文化艺术门票",
     "support_equipment": "残障辅助设备",
@@ -133,7 +135,7 @@
     "ev_charging26": "电动车充电、符合条件的堆肥机、厨余处理器与监控设备（共享上限）",
     "childcare_fees26": "托儿所或幼儿园（≤6岁）、合资格看护中心（≤12岁）",
     "life_insurance26": "人寿保险（含受抚养子女）或额外自愿 EPF",
-    "housing_loan_interest26": "合资格首住房利息，房价超过50万至75万仅填最高 RM5,000",
+    "housing_loan_interest26": "合资格首住房贷款利息，房价不超过 RM500,000",
     "individual": "个人减免",
     "disabled_individual": "残疾人士（额外）",
     "spouse": "配偶减免",
@@ -348,6 +350,8 @@
     "pricing": "积分价格"
   },
   "auth": {
+    "startTrial": "注册免费试用",
+    "trialNote": "新账户可免费使用 AI 和高级工具共 5 次。无需绑卡，用完后可按需购买积分。",
     "offline": "此预览未连接登录服务。",
     "signIn": "登录",
     "signOut": "登出",

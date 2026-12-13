@@ -126,6 +126,8 @@
     "housing": "Perumahan"
   },
   "reliefs": {
+    "housing_loan_upper": "Faedah rumah pertama yang layak melebihi RM500,000 hingga RM750,000",
+    "checkLimit": "Anggaran ini menggunakan RM6,000. Had berbeza mengikut sumber. Sahkan dengan HASiL.",
     "learning_disability": "Penilaian dan intervensi masalah pembelajaran",
     "tourism": "Tiket tarikan pelancongan, seni dan budaya yang layak",
     "support_equipment": "Peralatan sokongan orang kurang upaya",
@@ -133,7 +135,7 @@
     "ev_charging26": "Pengecas EV, mesin kompos, pengisar sisa makanan dan CCTV (had bersama)",
     "childcare_fees26": "Taska atau tadika (≤6), pusat jagaan (≤12)",
     "life_insurance26": "Insurans hayat termasuk anak tanggungan atau KWSP sukarela",
-    "housing_loan_interest26": "Faedah rumah pertama · hingga RM5,000 jika harga > RM500k hingga RM750k",
+    "housing_loan_interest26": "Faedah rumah pertama yang layak sehingga RM500,000",
     "individual": "Pelepasan Individu",
     "disabled_individual": "Individu Kurang Upaya (Tambahan)",
     "spouse": "Pelepasan Pasangan",
@@ -489,6 +491,8 @@
     "pricing": "Harga"
   },
   "auth": {
+    "startTrial": "Cuba percuma",
+    "trialNote": "Nikmati 5 percubaan dikongsi antara AI dan alat lanjutan. Kad tidak diperlukan. Beli kredit apabila perlu.",
     "offline": "Log masuk tidak tersedia dalam pratonton ini.",
     "signIn": "Log masuk",
     "signOut": "Log keluar",

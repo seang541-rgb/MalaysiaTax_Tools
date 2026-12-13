@@ -38,6 +38,8 @@ function calculateReliefs(
     amounts.set(key, Math.min(sum, cap));
   }
   if (yearOfAssessment === 2026) {
+    // Only one first home qualifies. Prefer the stricter tier for conflicting inputs.
+    if(amounts.has("housing_loan_upper")) amounts.delete("housing_loan_interest");
     pool("screening", 1000, ["medical_examination", "mental_health"]);
     pool("health", 10000, ["medical_serious_disease", "medical_fertility",
       "medical_vaccination", "dental_examination", "screening", "learning_disability"]);

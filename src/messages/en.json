@@ -126,6 +126,8 @@
     "housing": "Housing"
   },
   "reliefs": {
+    "housing_loan_upper": "Eligible first home interest above RM500,000 to RM750,000",
+    "checkLimit": "This estimate uses RM6,000. Published limits differ. Confirm with HASiL.",
     "learning_disability": "Eligible learning disability assessment & intervention",
     "tourism": "Eligible Malaysian attraction, arts & culture admission",
     "support_equipment": "Disability support equipment",
@@ -133,7 +135,7 @@
     "ev_charging26": "EV charging, eligible composters, food waste grinders & CCTV (shared cap)",
     "childcare_fees26": "Eligible nursery or kindergarten (≤6), care centre (≤12)",
     "life_insurance26": "Life insurance incl. eligible dependent child / voluntary EPF",
-    "housing_loan_interest26": "Eligible first home interest · enter up to RM5,000 if price > RM500k to RM750k",
+    "housing_loan_interest26": "Eligible first home interest up to RM500,000 property value",
     "individual": "Individual Relief",
     "disabled_individual": "Disabled Individual (Additional)",
     "spouse": "Spouse Relief",
@@ -348,6 +350,8 @@
     "pricing": "Pricing"
   },
   "auth": {
+    "startTrial": "Start free trial",
+    "trialNote": "Get 5 uses shared across AI and advanced tools. No card required. Buy credits only when you need them.",
     "offline": "Sign-in is unavailable in this preview.",
     "signIn": "Sign in",
     "signOut": "Sign out",

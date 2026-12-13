@@ -17,7 +17,10 @@ begin
   assert r.success and r.used_trial and r.trials_remaining=0;
   select * into r from public.use_feature(u,'joint_assessment',2);
   assert not r.success;
-  update public.credit_balances set balance=10 where user_id=u;
+  -- Two deliveries for the same Checkout Session must fund the wallet once.
+  assert public.grant_credits(u,10,'cs_'||u,'evt_'||u) = 10;
+  assert public.grant_credits(u,10,'cs_'||u,'evt_retry_'||u) = 10;
+  assert (select count(*)=1 from public.credit_transactions where user_id=u and kind='purchase');
   select * into r from public.use_feature(u,'batch_pcb_run',5,true);
   assert not r.success and r.balance=10;
   select * into r from public.use_feature(u,'batch_pcb_run',5);

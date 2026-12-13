@@ -37,6 +37,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     verified: "2026-12",
     sources: [
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN — Individual Income Tax Rates",
@@ -93,6 +94,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     verified: "2026-12",
     sources: [
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN - Individual Income Tax Rates",
@@ -114,6 +116,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     rulePeriod: "YA 2026",
     sources: [
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "HASiL - MTD/PCB Payment",
@@ -144,6 +147,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     rulePeriod: "YA 2026",
     sources: [
       { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC Malaysia · 2026/27", url: "https://www.pwc.com/my/en/publications/mtb/personal-income-tax.html" },
       { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN - Individual Income Tax Rates",

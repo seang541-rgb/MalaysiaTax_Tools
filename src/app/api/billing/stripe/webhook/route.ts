@@ -1,3 +1,4 @@
+import { getBillingPack } from "@/lib/billing/plans";
 import type Stripe from "stripe";
 import { grantCredits } from "@/lib/billing/credits";
 
@@ -6,14 +7,14 @@ export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   if (!signature || !webhookSecret) {
-    return Response.json({ error: "Webhook is not configured." }, { status: 400 });
+    return Response.json(
+      { error: "Webhook is not configured." },
+      { status: 400 },
+    );
   }
 
   const [{ createSupabaseAdminClient }, { createStripeClient }] =
-    await Promise.all([
-      import("@/lib/supabase/admin"),
-      import("@/lib/stripe"),
-    ]);
+    await Promise.all([import("@/lib/supabase/admin"), import("@/lib/stripe")]);
 
   const stripe = createStripeClient();
   const body = await request.text();
@@ -24,36 +25,57 @@ export async function POST(request: Request) {
   } catch {
     return Response.json(
       { error: { code: "WEBHOOK_SIGNATURE_INVALID" } },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   const admin = createSupabaseAdminClient();
-  const { data: existing } = await admin
+  const { data: existing, error: lookupError } = await admin
     .from("stripe_events")
     .select("id")
     .eq("id", event.id)
     .maybeSingle();
 
+  if (lookupError) throw new Error(lookupError.message);
   if (existing) {
     return Response.json({ received: true, duplicate: true });
   }
 
-  if (event.type === "checkout.session.completed") {
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
     const session = event.data.object as Stripe.Checkout.Session;
     const userId = session.metadata?.user_id;
     const credits = Number(session.metadata?.credits ?? 0);
 
-    if (session.payment_status !== "paid" || !userId || credits <= 0) {
+    const pack = getBillingPack(session.metadata?.pack_id ?? "");
+    // Delayed methods settle in a separate, signed event.
+    if (
+      event.type === "checkout.session.completed" &&
+      session.payment_status === "unpaid"
+    ) {
+      return Response.json({ received: true, pending: true });
+    }
+    if (
+      session.payment_status !== "paid" ||
+      !userId ||
+      session.client_reference_id !== userId ||
+      session.mode !== "payment" ||
+      !pack ||
+      credits !== pack.credits ||
+      session.currency !== "myr" ||
+      session.amount_total !== pack.priceMyr * 100
+    ) {
       return Response.json(
         { error: { code: "PAYMENT_NOT_CONFIRMED" } },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     await grantCredits({
       userId,
-      amount: credits,
+      amount: pack.credits,
       stripeSessionId: session.id,
       stripeEventId: event.id,
       metadata: {

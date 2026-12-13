@@ -1,3 +1,4 @@
+import Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const grantCreditsMock = vi.fn();
@@ -52,6 +53,8 @@ function checkoutCompletedEvent() {
       object: {
         id: "cs_123",
         payment_status: "paid",
+        mode: "payment",
+        client_reference_id: "user-1",
         amount_total: 900,
         currency: "myr",
         metadata: {
@@ -79,6 +82,29 @@ describe("stripe billing webhook route", () => {
     grantCreditsMock.mockResolvedValue({ balance: 10 });
   });
 
+  it("authenticates a signed test payload with the Stripe SDK", async () => {
+    const stripe = new Stripe("sk_test_local_only");
+    const payload = JSON.stringify(checkoutCompletedEvent());
+    const secret = process.env.STRIPE_WEBHOOK_SECRET!;
+    const signature = stripe.webhooks.generateTestHeaderString({
+      payload,
+      secret,
+    });
+    constructEventMock.mockImplementation(
+      (body: string, sig: string, key: string) =>
+        stripe.webhooks.constructEvent(body, sig, key),
+    );
+    const request = (body: string) =>
+      new Request("http://localhost/api/billing/stripe/webhook", {
+        method: "POST",
+        headers: { "stripe-signature": signature },
+        body,
+      });
+    const { POST } = await import("@/app/api/billing/stripe/webhook/route");
+    expect((await POST(request(payload + " "))).status).toBe(400);
+    expect((await POST(request(payload))).status).toBe(200);
+    expect(grantCreditsMock).toHaveBeenCalledTimes(1);
+  });
   it("grants credits and records the Stripe event", async () => {
     const { POST } = await import("@/app/api/billing/stripe/webhook/route");
 
@@ -100,7 +126,7 @@ describe("stripe billing webhook route", () => {
       expect.objectContaining({
         id: "evt_123",
         type: "checkout.session.completed",
-      })
+      }),
     );
   });
 
@@ -122,6 +148,39 @@ describe("stripe billing webhook route", () => {
     expect(insertMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { amount_total: 1 },
+    { currency: "usd" },
+    { client_reference_id: "other" },
+    { metadata: { user_id: "user-1", credits: "999", pack_id: "starter" } },
+  ])("rejects mismatched checkout %o", async (patch) => {
+    const event = checkoutCompletedEvent();
+    Object.assign(event.data.object, patch);
+    constructEventMock.mockReturnValue(event);
+    const { POST } = await import("@/app/api/billing/stripe/webhook/route");
+    expect((await POST(webhookRequest())).status).toBe(400);
+    expect(grantCreditsMock).not.toHaveBeenCalled();
+  });
+  it("waits for delayed settlement", async () => {
+    const event = checkoutCompletedEvent();
+    event.data.object.payment_status = "unpaid";
+    constructEventMock.mockReturnValue(event);
+    const { POST } = await import("@/app/api/billing/stripe/webhook/route");
+    expect((await POST(webhookRequest())).status).toBe(200);
+    expect(grantCreditsMock).not.toHaveBeenCalled();
+    event.type = "checkout.session.async_payment_succeeded";
+    event.data.object.payment_status = "paid";
+    expect((await POST(webhookRequest())).status).toBe(200);
+    expect(grantCreditsMock).toHaveBeenCalledTimes(1);
+  });
+  it("rejects invalid signatures", async () => {
+    constructEventMock.mockImplementation(() => {
+      throw Error("signature");
+    });
+    const { POST } = await import("@/app/api/billing/stripe/webhook/route");
+    expect((await POST(webhookRequest())).status).toBe(400);
+    expect(grantCreditsMock).not.toHaveBeenCalled();
+  });
   it("fails loudly when the Stripe event cannot be recorded", async () => {
     insertMock.mockResolvedValueOnce({
       error: { message: "database unavailable" },
@@ -129,7 +188,7 @@ describe("stripe billing webhook route", () => {
     const { POST } = await import("@/app/api/billing/stripe/webhook/route");
 
     await expect(POST(webhookRequest())).rejects.toThrow(
-      "database unavailable"
+      "database unavailable",
     );
   });
 });

@@ -76,7 +76,10 @@ export function ReliefSelector({
     if (isChecked(reliefId)) {
       onClaimsChange(claims.filter((c) => c.reliefId !== reliefId));
     } else {
-      onClaimsChange([...claims, { reliefId, amount: maxAmount }]);
+      const current = reliefId.startsWith("housing_loan_")
+        ? claims.filter((c) => !c.reliefId.startsWith("housing_loan_"))
+        : claims;
+      onClaimsChange([...current, { reliefId, amount: maxAmount }]);
     }
   }
 
@@ -156,6 +159,13 @@ export function ReliefSelector({
                           ({tCommon("max")} RM{def.maxAmount.toLocaleString()})
                         </span>
                       </Label>
+                      {checked &&
+                        yearOfAssessment === 2026 &&
+                        def.id === "learning_disability" && (
+                          <p className="text-xs text-muted-foreground">
+                            {t("checkLimit")}
+                          </p>
+                        )}
                       {checked && def.id === "child_under_18" && (
                         <div className="stepper">
                           <button
@@ -201,6 +211,7 @@ export function ReliefSelector({
                           <Input
                             type="number"
                             min="0"
+                            aria-label={t(def.id)}
                             max={def.maxAmount}
                             step="0.01"
                             className="h-8 pl-8 text-sm"
