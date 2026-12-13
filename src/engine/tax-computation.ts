@@ -141,7 +141,7 @@ export function calculateTaxComputation(
     (currentYearLoss - currentYearLossUsed);
 
   const tax = calculateCorporateTax({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     chargeableIncome,
     isSme: input.isSme,
     paidUpCapital: input.paidUpCapital,

@@ -11,11 +11,7 @@
  *   3% on RM500,001 – RM1,000,000
  *   4% above RM1,000,000
  *
- * Non-citizen / foreign-company buyers (excluding PR): flat 4% currently.
- * (Budget 2026 proposed raising this to a flat rate of up to 8% for
- *  instruments executed on/after 1 Jan 2026 — not yet enacted; flagged
- *  in the UI rather than hard-coded.)
- *
+ * Act 874 ss.25 and 29(b) from 1 January 2026. Each partial RM100 counts.
  * Loan agreement stamp duty: flat 0.5% of the loan amount.
  *
  * First-time homebuyer exemption: 100% exemption on MOT and loan stamp
@@ -27,6 +23,7 @@ export type StampBuyerType = "citizen_pr" | "foreigner";
 export interface StampDutyInput {
   propertyPrice: number;        // higher of purchase price or market value
   buyerType: StampBuyerType;
+  nonResidential?: boolean;
   loanAmount: number;           // 0 if cash purchase
   firstTimeBuyer?: boolean;     // residential ≤ RM500k → full exemption
 }
@@ -58,7 +55,7 @@ const MOT_TIERS: { upTo: number; rate: number }[] = [
   { upTo: Infinity, rate: 0.04 },
 ];
 
-const FOREIGNER_FLAT_RATE = 0.04;
+
 const LOAN_RATE = 0.005;
 const FIRST_TIME_CAP = 500000;
 
@@ -72,7 +69,7 @@ function computeTieredMot(price: number): { tiers: StampDutyTier[]; total: numbe
     if (remaining <= 0) break;
     const bandWidth = tier.upTo === Infinity ? remaining : tier.upTo - prevBound;
     const taxable = Math.min(remaining, bandWidth);
-    const duty = Math.round(taxable * tier.rate * 100) / 100;
+    const duty = Math.ceil(taxable / 100) * Math.round(tier.rate * 100);
     tiers.push({
       from: prevBound,
       to: tier.upTo,
@@ -96,9 +93,10 @@ export function calculateStampDuty(input: StampDutyInput): StampDutyResult {
   const foreignerFlatRate = input.buyerType === "foreigner";
 
   if (foreignerFlatRate) {
-    const duty = Math.round(propertyPrice * FOREIGNER_FLAT_RATE * 100) / 100;
+    const rate = input.nonResidential ? 4 : 8;
+    const duty = Math.ceil(propertyPrice / 100)*rate;
     motTiers = [
-      { from: 0, to: Infinity, rate: FOREIGNER_FLAT_RATE * 100, duty },
+      { from: 0, to: Infinity, rate, duty },
     ];
     motDutyBeforeExemption = duty;
   } else {
@@ -112,7 +110,7 @@ export function calculateStampDuty(input: StampDutyInput): StampDutyResult {
   // First-time homebuyer: 100% exemption on MOT + loan for property ≤ RM500k
   const firstTimeExemptionApplied =
     !!input.firstTimeBuyer &&
-    !foreignerFlatRate &&
+    !foreignerFlatRate && !input.nonResidential && propertyPrice > 0 &&
     propertyPrice <= FIRST_TIME_CAP;
 
   const motDuty = firstTimeExemptionApplied ? 0 : motDutyBeforeExemption;

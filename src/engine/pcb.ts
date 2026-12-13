@@ -1,3 +1,4 @@
+import { annualSocialRelief } from "@/engine/employer-contributions";
 import { PcbEstimate } from "./types";
 import { calculatePersonalTax } from "./personal";
 
@@ -24,7 +25,7 @@ export function estimateMonthlyPcb(input: PcbInput): PcbEstimate {
 
   const epfAnnual = Math.min(annualIncome * 0.11, 4000);
   reliefs.push({ reliefId: "epf_employee", amount: epfAnnual });
-  reliefs.push({ reliefId: "socso_eis", amount: 350 });
+  reliefs.push({ reliefId: "socso_eis", amount: annualSocialRelief(annualIncome) });
 
   const taxResult = calculatePersonalTax({
     yearOfAssessment: input.yearOfAssessment,

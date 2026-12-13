@@ -31,10 +31,10 @@ describe("calculateStampDuty", () => {
     expect(r.totalDuty).toBe(11250);
   });
 
-  it("applies flat 4% for foreign buyers", () => {
+  it("applies 8% for foreign residential buyers from 2026", () => {
     const r = calculateStampDuty(base({ propertyPrice: 500000, buyerType: "foreigner" }));
     expect(r.foreignerFlatRate).toBe(true);
-    expect(r.motDuty).toBe(20000);
+    expect(r.motDuty).toBe(40000);
     expect(r.motTiers).toHaveLength(1);
   });
 
@@ -63,7 +63,7 @@ describe("calculateStampDuty", () => {
       base({ propertyPrice: 400000, buyerType: "foreigner", firstTimeBuyer: true })
     );
     expect(r.firstTimeExemptionApplied).toBe(false);
-    expect(r.motDuty).toBe(16000);
+    expect(r.motDuty).toBe(32000);
   });
 
   it("handles a cash purchase (no loan)", () => {

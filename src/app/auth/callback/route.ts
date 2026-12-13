@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+  if (!value || !/^\/(en|zh|ms)(?:[/?#]|$)/.test(value) || value.includes("\\")) {
     return "/en/account";
   }
 

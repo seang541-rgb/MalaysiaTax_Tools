@@ -86,13 +86,13 @@ describe("calculateCorporateTax", () => {
     expect(result.totalTax).toBe(120000); // 500k * 24%
   });
 
-  it("rejects SME if revenue >= RM50M", () => {
+  it("rejects SME if revenue > RM50M", () => {
     const result = calculateCorporateTax(
       makeInput({
         chargeableIncome: 500000,
         isSme: true,
         paidUpCapital: 1000000,
-        annualRevenue: 50000000,
+        annualRevenue: 50000001,
       })
     );
     expect(result.isSmeQualified).toBe(false);

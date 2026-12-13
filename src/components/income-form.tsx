@@ -1,5 +1,6 @@
 "use client";
 
+import { annualSocialRelief } from "@/engine/employer-contributions";
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -73,6 +74,11 @@ export function IncomeForm() {
     if (!d || shareLoaded) return;
     try {
       const data = JSON.parse(atob(d));
+      if (!data || typeof data !== "object" || !data.i || typeof data.i !== "object" ||
+          Object.keys(emptyIncome()).some(k=>!Number.isFinite(data.i[k]) || data.i[k]<0) ||
+          !Array.isArray(data.r) || data.r.length>300 ||
+          data.r.some((c:ReliefClaim)=>!c || typeof c.reliefId!=="string" || !Number.isFinite(c.amount)) ||
+          ![data.a,data.p,data.z].every(x=>x===undefined || (Number.isFinite(x) && x>=0))) return;
       queueMicrotask(() => {
         if (data.y !== undefined && ![2025, 2026].includes(data.y)) return;
         setYear(data.y ?? 2025);
@@ -98,7 +104,7 @@ export function IncomeForm() {
     const reliefs: ReliefClaim[] = [
       { reliefId: "individual", amount: 9000 },
       { reliefId: "epf_employee", amount: Math.min(annualIncome * 0.11, 4000) },
-      { reliefId: "socso_eis", amount: 350 },
+      { reliefId: "socso_eis", amount: annualSocialRelief(annualIncome) },
     ];
     if (simpleMarital === "married" && !simpleSpouseIncome) {
       reliefs.push({ reliefId: "spouse", amount: 4000 });
@@ -489,6 +495,7 @@ export function IncomeForm() {
             </Card>
 
             <ReliefSelector
+              spouseEligible={maritalStatus==="married" && !spouseHasIncome}
               yearOfAssessment={year}
               claims={reliefClaims}
               onClaimsChange={setReliefClaims}

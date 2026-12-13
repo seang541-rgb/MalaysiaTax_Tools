@@ -9,20 +9,33 @@ import { getReliefDefinitions } from "./tax-reliefs";
 
 function sumIncome(input: TaxCalculationInput): number {
   const i = input.income;
-  // Malaysian single-tier dividends are exempt from progressive income tax,
-  // so they are excluded here. A separate 2% dividend tax (YA2025+) is applied
-  // in calculatePersonalTax via calculateDividendTax().
-  return i.employment + i.commission + i.rental + i.interest + i.other;
+  return money(
+    [i.employment, i.commission, i.rental, i.interest, i.other].reduce(
+      (sum, x) => sum + positive(x),
+      0,
+    ),
+  );
+}
+
+function money(n: number) {
+  return Math.round(n * 100) / 100;
+}
+function positive(n: number) {
+  return Number.isFinite(n) && n > 0 ? money(n) : 0;
+}
+
+export function statutoryDividend(dividend: number) {
+  return Math.max(0, positive(dividend) - 100000);
 }
 
 function calculateReliefs(
   claims: ReliefClaim[],
-  yearOfAssessment: number
+  yearOfAssessment: number,
 ): number {
   const definitions = getReliefDefinitions(yearOfAssessment);
   const amounts = new Map<string, number>();
   for (const { reliefId, amount } of claims) {
-    const def = definitions.find(d => d.id === reliefId);
+    const def = definitions.find((d) => d.id === reliefId);
     if (!def || !Number.isFinite(amount) || amount <= 0) continue;
     const sum = (amounts.get(reliefId) ?? 0) + Math.min(amount, def.maxAmount);
     // Quick mode sends a separate claim per child.
@@ -39,11 +52,19 @@ function calculateReliefs(
   }
   // Section 46(1)(ha) shares the medical ceiling in both supported years.
   pool("screening", 1000, ["medical_examination", "mental_health"]);
-  pool("health", 10000, ["medical_serious_disease", "medical_fertility",
-    "medical_vaccination", "dental_examination", "screening", "learning_disability"]);
+  pool("health", 10000, [
+    "medical_serious_disease",
+    "medical_fertility",
+    "medical_vaccination",
+    "dental_examination",
+    "screening",
+    "learning_disability",
+  ]);
   if (yearOfAssessment === 2026) {
+    pool("parents", 8000, ["parents_medical", "parents_screening"]);
     // Only one first home qualifies. Prefer the stricter tier for conflicting inputs.
-    if(amounts.has("housing_loan_upper")) amounts.delete("housing_loan_interest");
+    if (amounts.has("housing_loan_upper"))
+      amounts.delete("housing_loan_interest");
 
     pool("education", 7000, ["education_self", "upskilling"]);
   }
@@ -52,7 +73,7 @@ function calculateReliefs(
 
 function calculateTaxByBands(
   chargeableIncome: number,
-  yearOfAssessment: number
+  yearOfAssessment: number,
 ): TaxBandResult[] {
   const bands = getTaxRates(yearOfAssessment);
   const results: TaxBandResult[] = [];
@@ -70,48 +91,47 @@ function calculateTaxByBands(
   return results;
 }
 
-function calculateDividendTax(input: TaxCalculationInput): number {
-  // YA2025+: 2% on Malaysian taxable dividend income exceeding RM100,000.
-  // Simplification: treats input.income.dividend as taxable MY dividends and
-  // does not distinguish exempt sources (foreign, pioneer status, shipping).
-  if (input.yearOfAssessment < 2025) return 0;
-  const excess = Math.max(0, input.income.dividend - 100000);
-  return Math.round(excess * 0.02 * 100) / 100;
-}
-
+// BE B2, B14–B21 and P.U. (A) 148/2025. Deduct the threshold once per
+// individual, allocate chargeable income proportionally, then apply rebates.
 export function calculatePersonalTax(
-  input: TaxCalculationInput
+  input: TaxCalculationInput,
 ): TaxCalculationResult {
-  const grossIncome = sumIncome(input);
-  const totalReliefs = calculateReliefs(input.reliefs, input.yearOfAssessment);
-  const chargeableIncome = Math.max(0, grossIncome - totalReliefs);
-
+  const dividend = statutoryDividend(input.income.dividend);
+  const grossIncome = money(sumIncome(input) + dividend);
+  const eligibleSpouse =
+    input.maritalStatus === "married" && !input.spouseHasIncome;
+  const claims = input.reliefs.filter(
+    (c) =>
+      eligibleSpouse || !["spouse", "disabled_spouse"].includes(c.reliefId),
+  );
+  const totalReliefs = money(calculateReliefs(claims, input.yearOfAssessment));
+  const chargeableIncome = Math.max(0, money(grossIncome - totalReliefs));
+  const dividendBase =
+    grossIncome > 0 ? money((dividend / grossIncome) * chargeableIncome) : 0;
+  const dividendTax = money(dividendBase * 0.02);
   const bandBreakdown = calculateTaxByBands(
-    chargeableIncome,
-    input.yearOfAssessment
+    money(chargeableIncome - dividendBase),
+    input.yearOfAssessment,
   );
-  const taxBeforeRebate = bandBreakdown.reduce(
-    (sum, b) => sum + b.taxForBand,
-    0
+  const taxBeforeRebate = money(
+    bandBreakdown.reduce((sum, b) => sum + b.taxForBand, dividendTax),
   );
-
-  let rebateAmount = 0;
-  if (chargeableIncome <= 35000) {
-    rebateAmount = 400;
-    if (input.maritalStatus === "married" && !input.spouseHasIncome) {
-      rebateAmount += 400;
-    }
-  }
-
-  const afterRebate = Math.max(0, taxBeforeRebate - rebateAmount);
-  const zakatDeduction = Math.min(input.zakatAmount, afterRebate);
-  const taxAfterRebateAndZakat = Math.max(0, afterRebate - zakatDeduction);
-
-  // Dividend tax is a separate charge — not reducible by rebate or zakat.
-  const dividendTax = calculateDividendTax(input);
-
-  const totalPcbPaid = input.annualPcbPaid ?? input.monthlyPcbPaid * 12;
-  const balanceTaxPayable = taxAfterRebateAndZakat + dividendTax - totalPcbPaid;
+  const spouseDeduction = claims
+    .filter((c) => c.reliefId === "spouse")
+    .reduce((sum, c) => sum + positive(c.amount), 0);
+  const rebateAmount =
+    chargeableIncome <= 35000
+      ? eligibleSpouse && spouseDeduction >= 4000
+        ? 800
+        : 400
+      : 0;
+  const afterRebate = Math.max(0, money(taxBeforeRebate - rebateAmount));
+  const zakatDeduction = Math.min(positive(input.zakatAmount), afterRebate);
+  const taxAfterRebateAndZakat = money(afterRebate - zakatDeduction);
+  const totalPcbPaid = positive(
+    input.annualPcbPaid ?? positive(input.monthlyPcbPaid) * 12,
+  );
+  const balanceTaxPayable = money(taxAfterRebateAndZakat - totalPcbPaid);
 
   return {
     grossIncome,

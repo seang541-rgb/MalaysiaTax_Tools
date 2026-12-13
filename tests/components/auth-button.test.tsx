@@ -208,7 +208,7 @@ describe("AuthButton", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a direct sign-in prompt for already registered emails", async () => {
+  it("submits signup without probing existing accounts", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => ({
@@ -233,12 +233,8 @@ describe("AuthButton", () => {
       ),
     );
 
-    expect(
-      await screen.findByText(
-        "This email is already registered. Please sign in.",
-      ),
-    ).toBeInTheDocument();
-    expect(signUpMock).not.toHaveBeenCalled();
+    await waitFor(()=>expect(signUpMock).toHaveBeenCalled());
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("sends a password reset email from the sign-in dialog", async () => {

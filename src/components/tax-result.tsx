@@ -86,6 +86,12 @@ export function TaxResult({ result, input }: TaxResultProps) {
         </div>
 
         <div className="space-y-2">
+          {result.dividendTax > 0 && (
+            <Row
+              label={t("dividendTax")}
+              value={formatRM(result.dividendTax)}
+            />
+          )}
           <Row
             label={t("taxBeforeRebate")}
             value={formatRM(result.taxBeforeRebate)}
@@ -108,12 +114,6 @@ export function TaxResult({ result, input }: TaxResultProps) {
             value={formatRM(result.taxAfterRebateAndZakat)}
             bold
           />
-          {result.dividendTax > 0 && (
-            <Row
-              label={t("dividendTax")}
-              value={formatRM(result.dividendTax)}
-            />
-          )}
         </div>
 
         {result.totalPcbPaid > 0 && (
@@ -154,7 +154,7 @@ export function TaxResult({ result, input }: TaxResultProps) {
             <TaxPoster
               year={input.yearOfAssessment}
               income={result.grossIncome}
-              tax={result.taxAfterRebateAndZakat + result.dividendTax}
+              tax={result.taxAfterRebateAndZakat}
             />
           )}
         </div>

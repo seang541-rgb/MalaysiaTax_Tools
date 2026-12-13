@@ -20,6 +20,8 @@ export function GoogleAnalytics() {
           gtag('js', new Date());
           gtag('config', '${GA_ID}', {
             page_path: window.location.pathname,
+            page_location: window.location.origin + window.location.pathname,
+            page_referrer: "",
           });
         `}
       </Script>

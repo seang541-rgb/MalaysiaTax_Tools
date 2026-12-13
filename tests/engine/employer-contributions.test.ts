@@ -25,14 +25,14 @@ describe("calculateEmployerContributions", () => {
     expect(result.epfEmployee).toBe(880); // 8000 * 11%
   });
 
-  it("caps EPF at RM20,000 wage ceiling", () => {
+  it("continues EPF above RM20,000", () => {
     const result = calculateEmployerContributions({
       monthlyGrossSalary: 30000,
       employeeAge: "below60",
       isMalaysianOrPR: true,
     });
-    expect(result.epfEmployer).toBe(2400); // 20000 * 12%
-    expect(result.epfEmployee).toBe(2200); // 20000 * 11%
+    expect(result.epfEmployer).toBe(3600);
+    expect(result.epfEmployee).toBe(3300);
   });
 
   it("calculates EPF 4% for age 60-65", () => {
@@ -45,13 +45,13 @@ describe("calculateEmployerContributions", () => {
     expect(result.epfEmployee).toBe(0); // voluntary
   });
 
-  it("EPF exempt for above 65", () => {
+  it("Malaysian employer continues EPF above 65", () => {
     const result = calculateEmployerContributions({
       monthlyGrossSalary: 5000,
       employeeAge: "above65",
       isMalaysianOrPR: true,
     });
-    expect(result.epfEmployer).toBe(0);
+    expect(result.epfEmployer).toBe(200);
     expect(result.epfEmployee).toBe(0);
   });
 
@@ -61,8 +61,8 @@ describe("calculateEmployerContributions", () => {
       employeeAge: "below60",
       isMalaysianOrPR: true,
     });
-    expect(result.socsoEmployer).toBe(70); // 4000 * 1.75%
-    expect(result.socsoEmployee).toBe(20); // 4000 * 0.5%
+    expect(result.socsoEmployer).toBe(69.15);
+    expect(result.socsoEmployee).toBe(19.75);
   });
 
   it("caps SOCSO at RM6,000 wage ceiling", () => {
@@ -71,17 +71,17 @@ describe("calculateEmployerContributions", () => {
       employeeAge: "below60",
       isMalaysianOrPR: true,
     });
-    expect(result.socsoEmployer).toBe(105); // 6000 * 1.75%
-    expect(result.socsoEmployee).toBe(30); // 6000 * 0.5%
+    expect(result.socsoEmployer).toBe(104.15);
+    expect(result.socsoEmployee).toBe(29.75);
   });
 
-  it("SOCSO exempt for age 60+", () => {
+  it("SOCSO injury cover for age 60+", () => {
     const result = calculateEmployerContributions({
       monthlyGrossSalary: 5000,
       employeeAge: "60to65",
       isMalaysianOrPR: true,
     });
-    expect(result.socsoEmployer).toBe(0);
+    expect(result.socsoEmployer).toBe(61.9);
     expect(result.socsoEmployee).toBe(0);
   });
 
@@ -91,8 +91,8 @@ describe("calculateEmployerContributions", () => {
       employeeAge: "below60",
       isMalaysianOrPR: true,
     });
-    expect(result.eisEmployer).toBe(8); // 4000 * 0.2%
-    expect(result.eisEmployee).toBe(8); // 4000 * 0.2%
+    expect(result.eisEmployer).toBe(7.9);
+    expect(result.eisEmployee).toBe(7.9);
   });
 
   it("caps EIS at RM6,000 wage ceiling", () => {
@@ -101,19 +101,19 @@ describe("calculateEmployerContributions", () => {
       employeeAge: "below60",
       isMalaysianOrPR: true,
     });
-    expect(result.eisEmployer).toBe(12); // 6000 * 0.2%
+    expect(result.eisEmployer).toBe(11.9);
   });
 
-  it("non-Malaysian exempt from SOCSO and EIS", () => {
+  it("foreign worker on standard 2% EPF, injury and invalidity cover, no EIS", () => {
     const result = calculateEmployerContributions({
       monthlyGrossSalary: 5000,
       employeeAge: "below60",
       isMalaysianOrPR: false,
     });
-    expect(result.socsoEmployer).toBe(0);
+    expect(result.socsoEmployer).toBe(86.65);
     expect(result.eisEmployer).toBe(0);
     // EPF still applies
-    expect(result.epfEmployer).toBe(650); // 5000 * 13%
+    expect(result.epfEmployer).toBe(100);
   });
 
   it("calculates total employer cost correctly", () => {

@@ -158,10 +158,10 @@ describe("agent tools", () => {
     expect(result.context).toContain("Employer statutory contributions (monthly)");
     expect(result.context).toContain("Monthly gross salary: RM5,000");
     expect(result.context).toContain("EPF employer: RM650");
-    expect(result.context).toContain("SOCSO employer: RM87.5");
-    expect(result.context).toContain("EIS employer: RM10");
-    expect(result.context).toContain("Total employer portion: RM747.5");
-    expect(result.context).toContain("Total employer cost: RM5,747.5");
+    expect(result.context).toContain("SOCSO employer: RM86.65");
+    expect(result.context).toContain("EIS employer: RM9.9");
+    expect(result.context).toContain("Total employer portion: RM746.55");
+    expect(result.context).toContain("Total employer cost: RM5,746.55");
   });
 
   it("builds exact employer contribution context for a non-Malaysian employee", () => {
@@ -171,9 +171,9 @@ describe("agent tools", () => {
 
     expect(result.toolName).toBe("employer_contribution_calculator");
     expect(result.context).toContain("Malaysian/PR: no");
-    expect(result.context).toContain("SOCSO employer: RM0");
+    expect(result.context).toContain("SOCSO employer: RM86.65");
     expect(result.context).toContain("EIS employer: RM0");
-    expect(result.context).toContain("Total employer portion: RM650");
+    expect(result.context).toContain("Total employer portion: RM186.65");
   });
 
   it("detects corporate tax questions", () => {
@@ -201,7 +201,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("corporate_tax_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("SME corporate tax (YA2025)");
+    expect(result.context).toContain("SME corporate tax (YA2026)");
     expect(result.context).toContain("SME qualified: yes");
     expect(result.context).toContain("Total tax: RM147,000");
   });
@@ -213,7 +213,7 @@ describe("agent tools", () => {
 
     expect(result.toolName).toBe("corporate_tax_calculator");
     expect(result.usedDeterministic).toBe(true);
-    expect(result.context).toContain("Standard corporate tax (YA2025)");
+    expect(result.context).toContain("Standard corporate tax (YA2026)");
     expect(result.context).toContain("Total tax: RM192,000");
   });
 
@@ -287,7 +287,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("stamp_duty_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("Property stamp duty (YA2025)");
+    expect(result.context).toContain("Property stamp duty (2026)");
     expect(result.context).toContain("Buyer type: citizen_pr");
     expect(result.context).toContain("Property price: RM500,000");
     expect(result.context).toContain("MOT duty before exemption: RM9,000");
@@ -503,8 +503,8 @@ describe("agent tools", () => {
     );
 
     expect(result.toolName).toBe("sole_proprietor_tax_calculator");
-    expect(result.context).toContain("Business loss: RM20,000");
-    expect(result.context).toContain("Total income: RM30,000");
+    expect(result.context).toContain("Business loss: RM10,000");
+    expect(result.context).toContain("Total income: RM20,000");
     expect(result.context).toContain("Tax payable: RM0");
   });
 
@@ -532,7 +532,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("tax_computation_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("Corporate tax computation (YA2025)");
+    expect(result.context).toContain("Corporate tax computation (YA2026)");
     expect(result.context).toContain("Profit before tax: RM500,000");
     expect(result.context).toContain("Adjusted income: RM500,000");
     expect(result.context).toContain("Chargeable income: RM500,000");

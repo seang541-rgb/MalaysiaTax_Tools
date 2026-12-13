@@ -12,7 +12,7 @@ import { SourceNote } from "@/components/source-note";
 import { calculateCorporateTax } from "@/engine/corporate";
 import { CorporateTaxInput } from "@/engine/types";
 
-const YEAR_OF_ASSESSMENT = 2025;
+const YEAR_OF_ASSESSMENT = 2026;
 
 function formatRM(amount: number): string {
   return `RM ${amount.toLocaleString("en-MY", {

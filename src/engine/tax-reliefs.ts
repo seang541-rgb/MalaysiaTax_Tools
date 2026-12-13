@@ -68,6 +68,7 @@ export const TAX_RELIEFS_YA2026: ReliefDefinition[] = [
   { id: "childcare_fees", maxAmount: 3000, category: "family" },
   { id: "breastfeeding_equipment", maxAmount: 1000, category: "family" },
   { id: "parents_medical", maxAmount: 8000, category: "medical" },
+  { id: "parents_screening", maxAmount: 1000, category: "medical" },
   // Act 874, sections 3(1) and 6(a)(iii), effective YA2026.
   { id: "learning_disability", maxAmount: 10000, category: "medical" },
   { id: "support_equipment", maxAmount: 6000, category: "medical" },

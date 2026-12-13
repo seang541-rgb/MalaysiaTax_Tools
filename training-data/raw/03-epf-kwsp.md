@@ -6,23 +6,22 @@ Keywords: 公积金 EPF KWSP 雇主缴纳 雇员缴纳 缴纳率 退休金 carum
 
 ## Employer Contribution Rates
 
-### Malaysian / Permanent Resident Employees
+### Malaysian citizen employees
 | Employee Age | Monthly Wages ≤ RM5,000 | Monthly Wages > RM5,000 |
 |---|---|---|
 | Below 60 | 13% | 12% |
-| 60 - 65 | 4% | 4% |
-| Above 65 | 0% (exempt) | 0% (exempt) |
+| 60 - 74 | 4% | 4% |
 
 ### Employee Contribution Rates
 | Employee Age | Rate |
 |---|---|
 | Below 60 | 11% |
-| 60 - 65 | 0% (voluntary) |
-| Above 65 | 0% (voluntary) |
+| 60 - 74 | 0% (voluntary) |
 
-## Wage Ceiling
-- Maximum insurable wages: RM20,000/month
-- For wages exceeding RM20,000, contributions calculated on RM20,000
+For PRs aged 60 and over check the dedicated KWSP schedule.
+
+## Wage bands
+- Use the Third Schedule for monthly wages through RM20,000. Above that amount apply the applicable percentage to full wages.
 
 ## Non-Malaysian Citizen Employees (effective October 2025)
 - Employer: 2% of monthly wages

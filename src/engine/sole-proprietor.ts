@@ -32,7 +32,7 @@ export interface SoleProprietorInput {
 
 export interface SoleProprietorResult {
   adjustedBusinessIncome: number;
-  businessLoss: number;          // if expenses+CA exceed revenue
+  businessLoss: number;          // current-year trading loss before capital allowances
   otherIncome: number;
   totalIncome: number;
   totalReliefs: number;
@@ -73,11 +73,11 @@ export function calculateSoleProprietorTax(
   const capitalAllowance = Math.max(0, input.capitalAllowance);
   const otherIncome = Math.max(0, input.otherIncome);
 
-  const netBusiness = revenue - expenses - capitalAllowance;
-  const adjustedBusinessIncome = Math.max(0, netBusiness);
+  const netBusiness = revenue - expenses;
+  const adjustedBusinessIncome = Math.max(0, netBusiness-capitalAllowance);
   const businessLoss = Math.max(0, -netBusiness);
 
-  const totalIncome = adjustedBusinessIncome + otherIncome;
+  const totalIncome = Math.max(0, adjustedBusinessIncome + otherIncome-businessLoss);
   const totalReliefs = Math.max(0, input.totalReliefs);
   const chargeableIncome = Math.max(0, totalIncome - totalReliefs);
 
@@ -92,7 +92,7 @@ export function calculateSoleProprietorTax(
   let rebateAmount = 0;
   if (chargeableIncome <= 35000) {
     rebateAmount = 400;
-    if (input.maritalStatus === "married" && !input.spouseHasIncome) {
+    if (input.maritalStatus === "married" && !input.spouseHasIncome && totalReliefs >= 13000) {
       rebateAmount += 400;
     }
   }

@@ -8,11 +8,13 @@ import type { ErrorEvent, EventHint } from "@sentry/nextjs";
 export function scrubEvent(event: ErrorEvent, _hint?: EventHint): ErrorEvent {
   // Never send request bodies, cookies, or auth headers
   if (event.request) {
+    if(event.request.url) event.request.url=event.request.url.split(/[?#]/)[0];
     delete event.request.data;
     delete event.request.cookies;
     if (event.request.headers) {
-      delete event.request.headers["authorization"];
-      delete event.request.headers["cookie"];
+      for (const key of Object.keys(event.request.headers)) {
+        if (/^(authorization|cookie|set-cookie|referer)$/i.test(key)) delete event.request.headers[key];
+      }
     }
     // Drop query strings (could carry the ?d= shared-calc payload)
     if (event.request.query_string) delete event.request.query_string;
@@ -20,6 +22,7 @@ export function scrubEvent(event: ErrorEvent, _hint?: EventHint): ErrorEvent {
 
   // No user identifiers
   delete event.user;
+  delete event.breadcrumbs;
 
   // Drop any custom extra data as a safety net
   if (event.extra) event.extra = {};

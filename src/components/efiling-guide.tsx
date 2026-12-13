@@ -1,5 +1,6 @@
 "use client";
 
+import { statutoryDividend } from "@/engine/personal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { TaxCalculationResult, TaxCalculationInput } from "@/engine/types";
@@ -39,7 +40,7 @@ export function EfilingGuide({ result, input }: EfilingGuideProps) {
     },
     {
       figure: t("rowDividend"),
-      amount: input.income.dividend,
+      amount: statutoryDividend(input.income.dividend),
       field: t("fieldDividend"),
       show: input.income.dividend > 0,
     },

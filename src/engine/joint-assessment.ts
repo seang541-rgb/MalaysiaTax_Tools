@@ -1,5 +1,5 @@
 import { IncomeInput, ReliefClaim, TaxCalculationResult } from "./types";
-import { calculatePersonalTax } from "./personal";
+import { calculatePersonalTax, statutoryDividend } from "./personal";
 import { getReliefDefinitions } from "./tax-reliefs";
 
 export interface SpouseTaxProfile {
@@ -31,7 +31,7 @@ export interface JointAssessmentComparison {
 
 /** Tax liability of an assessment, excluding PCB (a prepayment, irrelevant here). */
 function liabilityOf(result: TaxCalculationResult): number {
-  return result.taxAfterRebateAndZakat + result.dividendTax;
+  return result.taxAfterRebateAndZakat;
 }
 
 function grossIncome(income: IncomeInput): number {
@@ -51,7 +51,8 @@ function combineIncome(a: IncomeInput, b: IncomeInput): IncomeInput {
     commission: a.commission + b.commission,
     rental: a.rental + b.rental,
     interest: a.interest + b.interest,
-    dividend: a.dividend + b.dividend,
+    dividend:
+      100000 + statutoryDividend(a.dividend) + statutoryDividend(b.dividend),
     other: a.other + b.other,
   };
 }
@@ -70,28 +71,38 @@ function combineIncome(a: IncomeInput, b: IncomeInput): IncomeInput {
 export function poolReliefsForJoint(
   reliefsA: ReliefClaim[],
   reliefsB: ReliefClaim[],
-  yearOfAssessment: number
+  yearOfAssessment: number,
 ): ReliefClaim[] {
   const definitions = getReliefDefinitions(yearOfAssessment);
   const maxFor = (id: string) =>
     definitions.find((d) => d.id === id)?.maxAmount ?? Infinity;
 
+  const children: ReliefClaim[] = [];
   const pooled = new Map<string, number>();
   for (const claim of [...reliefsA, ...reliefsB]) {
-    pooled.set(claim.reliefId, (pooled.get(claim.reliefId) ?? 0) + claim.amount);
+    if (/^(child_|disabled_child)/.test(claim.reliefId)) {
+      children.push(claim);
+      continue;
+    }
+    pooled.set(
+      claim.reliefId,
+      (pooled.get(claim.reliefId) ?? 0) + claim.amount,
+    );
   }
 
   // Joint assessment always grants the spouse relief at its statutory max.
   pooled.set("spouse", maxFor("spouse"));
 
-  return Array.from(pooled, ([reliefId, amount]) => ({
-    reliefId,
-    amount: Math.min(amount, maxFor(reliefId)),
-  }));
+  return children.concat(
+    Array.from(pooled, ([reliefId, amount]) => ({
+      reliefId,
+      amount: Math.min(amount, maxFor(reliefId)),
+    })),
+  );
 }
 
 export function compareJointVsSeparate(
-  input: JointAssessmentInput
+  input: JointAssessmentInput,
 ): JointAssessmentComparison {
   const { yearOfAssessment, spouse1, spouse2 } = input;
   const spouse1Earns = grossIncome(spouse1.income) > 0;
@@ -101,7 +112,9 @@ export function compareJointVsSeparate(
   const sep1 = calculatePersonalTax({
     yearOfAssessment,
     income: spouse1.income,
-    reliefs: spouse1.reliefs,
+    reliefs: spouse2Earns
+      ? spouse1.reliefs
+      : [...spouse1.reliefs, { reliefId: "spouse", amount: 4000 }],
     maritalStatus: "married",
     spouseHasIncome: spouse2Earns,
     zakatAmount: spouse1.zakatAmount,
@@ -110,7 +123,9 @@ export function compareJointVsSeparate(
   const sep2 = calculatePersonalTax({
     yearOfAssessment,
     income: spouse2.income,
-    reliefs: spouse2.reliefs,
+    reliefs: spouse1Earns
+      ? spouse2.reliefs
+      : [...spouse2.reliefs, { reliefId: "spouse", amount: 4000 }],
     maritalStatus: "married",
     spouseHasIncome: spouse1Earns,
     zakatAmount: spouse2.zakatAmount,
@@ -127,7 +142,7 @@ export function compareJointVsSeparate(
     reliefs: poolReliefsForJoint(
       spouse1.reliefs,
       spouse2.reliefs,
-      yearOfAssessment
+      yearOfAssessment,
     ),
     maritalStatus: "married",
     spouseHasIncome: false,

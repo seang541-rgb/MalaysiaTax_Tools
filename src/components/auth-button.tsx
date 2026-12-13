@@ -50,22 +50,6 @@ export function AuthButton({
     return message || t("authError");
   }
 
-  async function emailAlreadyRegistered(email: string): Promise<boolean> {
-    const response = await fetch("/api/auth/email-status", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-
-    if (!response.ok) return false;
-
-    const data = (await response.json().catch(() => null)) as {
-      registered?: unknown;
-    } | null;
-
-    return data?.registered === true;
-  }
-
   useEffect(() => {
     if (!supabase) {
       queueMicrotask(() => setLoading(false));
@@ -138,13 +122,6 @@ export function AuthButton({
       }
 
       setMessage(t("resetPasswordSent"));
-      return;
-    }
-
-    if (mode === "signUp" && (await emailAlreadyRegistered(nextEmail))) {
-      setSubmitting(false);
-      setMode("signIn");
-      setError(t("emailRegistered"));
       return;
     }
 

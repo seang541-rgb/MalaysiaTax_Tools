@@ -73,17 +73,16 @@ describe("compareJointVsSeparate", () => {
     expect(result.saving).toBeGreaterThan(0);
   });
 
-  it("recommends joint assessment when one spouse has no income", () => {
+  it("does not invent savings when the sole earner can already claim spouse relief", () => {
     const result = compareJointVsSeparate({
       yearOfAssessment: 2025,
       spouse1: profile({ income: { ...emptyIncome(), employment: 60000 } }),
       spouse2: profile({ income: emptyIncome() }),
     });
 
-    expect(result.recommended).toBe("joint");
-    expect(result.jointTax).toBeLessThan(result.separateTax);
-    // The non-earning spouse contributes the RM4,000 spouse relief under joint.
-    expect(result.saving).toBeGreaterThan(0);
+    expect(result.jointTax).toBe(1320);
+    expect(result.separateTax).toBe(1320);
+    expect(result.saving).toBe(0);
   });
 
   it("reports separate total as the sum of each spouse's liability", () => {

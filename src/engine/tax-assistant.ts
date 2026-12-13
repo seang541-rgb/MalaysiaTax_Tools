@@ -1,3 +1,4 @@
+import { annualSocialRelief } from "@/engine/employer-contributions";
 import { calculatePersonalTax } from "./personal";
 import { calculateEmployerContributions } from "./employer-contributions";
 
@@ -73,8 +74,9 @@ export function getTaxAssistantResponse(
     msg.match(/(\d[\d,]*)\s*(?:rm|salary|gaji|月薪)/i);
   if (salaryMatch && (patterns.personalTax.test(msg) || patterns.personalCalc.test(msg) || patterns.salaryCalc.test(msg) || /tax|cukai|税/.test(msg))) {
     const salary = parseFloat(salaryMatch[1].replace(/,/g, ""));
-    const annual = salary <= 20000 ? salary * 12 : salary; // assume monthly if under 20k
-    const monthly = salary <= 20000 ? salary : salary / 12;
+    const monthlyInput = /monthly|per month|月薪|每月|sebulan|bulanan/i.test(msg) || (!/annual|per year|年薪|每年|setahun|tahunan/i.test(msg) && salary<=20000);
+    const annual = monthlyInput ? salary * 12 : salary;
+    const monthly = annual / 12;
 
     const result = calculatePersonalTax({
       yearOfAssessment: 2026,
@@ -82,7 +84,7 @@ export function getTaxAssistantResponse(
       reliefs: [
         { reliefId: "individual", amount: 9000 },
         { reliefId: "epf_employee", amount: Math.min(annual * 0.11, 4000) },
-        { reliefId: "socso_eis", amount: 350 },
+        { reliefId: "socso_eis", amount: annualSocialRelief(annual) },
       ],
       maritalStatus: "single",
       spouseHasIncome: false,
@@ -115,25 +117,25 @@ export function getTaxAssistantResponse(
   // Corporate tax
   if (patterns.corporateTax.test(msg) || patterns.smeRate.test(msg)) {
     if (locale === "zh") {
-      return "马来西亚企业所得税率（YA2025）：\n\n" +
+      return "马来西亚企业所得税率（YA2026）：\n\n" +
         "**中小企业（SME）优惠税率：**\n" +
         "- 首 RM150,000: **15%**\n" +
         "- RM150,001 – RM600,000: **17%**\n" +
         "- 超过 RM600,000: **24%**\n\n" +
         "**SME 资格条件：**\n" +
         "- 实缴资本 ≤ RM250万\n" +
-        "- 年营收 < RM5000万\n\n" +
+        "- 年营收 ≤ RM5000万\n\n" +
         "**标准税率：** 全部收入 24%\n\n" +
         "前往 [企业税计算器](/corporate) 进行详细计算。";
     }
-    return "Malaysia Corporate Tax Rates (YA2025):\n\n" +
+    return "Malaysia Corporate Tax Rates (YA2026):\n\n" +
       "**SME Preferential Rates:**\n" +
       "- First RM150,000: **15%**\n" +
       "- RM150,001 – RM600,000: **17%**\n" +
       "- Above RM600,000: **24%**\n\n" +
       "**SME Eligibility:**\n" +
       "- Paid-up capital ≤ RM2.5M\n" +
-      "- Annual revenue < RM50M\n\n" +
+      "- Annual revenue ≤ RM50M\n\n" +
       "**Standard Rate:** 24% on all income\n\n" +
       "Use the [Corporate Tax Calculator](/corporate) for detailed calculation.";
   }
@@ -161,15 +163,15 @@ export function getTaxAssistantResponse(
     }
     if (locale === "zh") {
       return "EPF (公积金 KWSP) 费率：\n\n" +
-        "**雇主缴纳：**\n- 月薪 ≤ RM5,000: 13%\n- 月薪 > RM5,000: 12%\n- 上限: RM20,000/月\n\n" +
+        "**雇主缴纳：**\n- 月薪 ≤ RM5,000: 13%\n- 月薪 > RM5,000: 12%\n- 超过 RM20,000 仍须缴纳\n\n" +
         "**员工缴纳：** 11%\n\n" +
-        "60-65岁: 雇主 4%, 员工自愿\n65岁以上: 豁免\n\n" +
+        "马来西亚公民 60–74 岁雇主 4%\n\n" +
         "前往 [雇主缴纳计算器](/employer) 进行计算。";
     }
     return "EPF (KWSP) Rates:\n\n" +
-      "**Employer:**\n- Salary ≤ RM5,000: 13%\n- Salary > RM5,000: 12%\n- Ceiling: RM20,000/month\n\n" +
+      "**Employer:**\n- Salary ≤ RM5,000: 13%\n- Salary > RM5,000: 12%\n- Contributions continue above RM20,000/month\n\n" +
       "**Employee:** 11%\n\n" +
-      "Age 60-65: Employer 4%, Employee voluntary\nAbove 65: Exempt\n\n" +
+      "Citizens aged 60–74: employer 4%\n\n" +
       "Use the [Employer Calculator](/employer) to calculate.";
   }
 
@@ -178,12 +180,12 @@ export function getTaxAssistantResponse(
     if (locale === "zh") {
       return "SOCSO (社险 PERKESO) 费率：\n\n" +
         "- 雇主: **1.75%**\n- 员工: **0.5%**\n- 上限: RM6,000/月\n\n" +
-        "仅适用于60岁以下的马来西亚公民/PR。\n\n" +
+        "以上是 60 岁以下的一般估算，未计入 NIS。\n\n" +
         "前往 [雇主缴纳计算器](/employer) 进行计算。";
     }
     return "SOCSO (PERKESO) Rates:\n\n" +
       "- Employer: **1.75%**\n- Employee: **0.5%**\n- Wage ceiling: RM6,000/month\n\n" +
-      "Applicable to employees below 60, Malaysian/PR only.\n\n" +
+      "Estimate for standard coverage below age 60, excluding NIS.\n\n" +
       "Use the [Employer Calculator](/employer) to calculate.";
   }
 
@@ -192,11 +194,11 @@ export function getTaxAssistantResponse(
     if (locale === "zh") {
       return "EIS (就业保险 SIP) 费率：\n\n" +
         "- 雇主: **0.2%**\n- 员工: **0.2%**\n- 上限: RM6,000/月\n\n" +
-        "仅适用于60岁以下的马来西亚公民/PR。";
+        "以上是 60 岁以下的一般估算，未计入 NIS。";
     }
     return "EIS (SIP) Rates:\n\n" +
       "- Employer: **0.2%**\n- Employee: **0.2%**\n- Wage ceiling: RM6,000/month\n\n" +
-      "Applicable to employees below 60, Malaysian/PR only.";
+      "Estimate for standard coverage below age 60, excluding NIS.";
   }
 
   // SST
@@ -240,25 +242,25 @@ export function getTaxAssistantResponse(
         "- 个人减免: RM9,000（自动）\n" +
         "- 配偶减免: RM4,000\n" +
         "- 子女（18岁以下）: RM2,000/位\n" +
-        "- 子女（18+ 在学）: RM8,000/位\n" +
+        "- 子女（18+ 合资格高等教育）: RM8,000/位\n" +
         "- EPF 员工: 最高 RM4,000\n" +
         "- 人寿保险: 最高 RM3,000\n" +
         "- 教育（本人）: 最高 RM7,000\n" +
         "- 生活方式: 最高 RM2,500\n" +
         "- 父母医疗: 最高 RM8,000\n\n" +
-        "共 29 项减免。前往 [个人税计算器](/) 查看完整列表。";
+        "前往 [个人税计算器](/) 查看完整列表。";
     }
     return "Malaysia Personal Tax Reliefs (YA2026 highlights):\n\n" +
       "- Individual: RM9,000 (automatic)\n" +
       "- Spouse: RM4,000\n" +
       "- Child (under 18): RM2,000 each\n" +
-      "- Child (18+ studying): RM8,000 each\n" +
+      "- Child (18+ qualifying higher education): RM8,000 each\n" +
       "- EPF employee: up to RM4,000\n" +
       "- Life insurance: up to RM3,000\n" +
       "- Education (self): up to RM7,000\n" +
       "- Lifestyle: up to RM2,500\n" +
       "- Parents medical: up to RM8,000\n\n" +
-      "29 reliefs in total. Use the [Personal Tax Calculator](/) for the full list.";
+      "Use the [Personal Tax Calculator](/) for the full list.";
   }
 
   // Default fallback

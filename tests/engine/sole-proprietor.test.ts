@@ -45,25 +45,25 @@ describe("calculateSoleProprietorTax", () => {
       base({ businessRevenue: 50000, businessExpenses: 60000, capitalAllowance: 10000, otherIncome: 30000 })
     );
     expect(r.adjustedBusinessIncome).toBe(0);
-    expect(r.businessLoss).toBe(20000);
-    // total income only from other income 30000
-    expect(r.totalIncome).toBe(30000);
+    expect(r.businessLoss).toBe(10000);
+    // Only the trading loss offsets other income.
+    expect(r.totalIncome).toBe(20000);
   });
 
   it("applies the RM400 rebate when chargeable income ≤ RM35,000", () => {
     const r = calculateSoleProprietorTax(
       base({ businessRevenue: 50000, businessExpenses: 60000, capitalAllowance: 10000, otherIncome: 30000 })
     );
-    // CI 21000; tax = 150 + 30 = 180; rebate 400 → 0
-    expect(r.chargeableIncome).toBe(21000);
-    expect(r.taxBeforeRebate).toBe(180);
+    // CI 11000 after loss, tax 60 reduced to zero
+    expect(r.chargeableIncome).toBe(11000);
+    expect(r.taxBeforeRebate).toBe(60);
     expect(r.rebateAmount).toBe(400);
     expect(r.taxPayable).toBe(0);
   });
 
   it("doubles the rebate for a married sole proprietor with no spouse income", () => {
     const r = calculateSoleProprietorTax(
-      base({ businessRevenue: 40000, totalReliefs: 9000, maritalStatus: "married", spouseHasIncome: false })
+      base({ businessRevenue: 44000, totalReliefs: 13000, maritalStatus: "married", spouseHasIncome: false })
     );
     // CI 31000 ≤ 35000 → rebate 800
     expect(r.rebateAmount).toBe(800);

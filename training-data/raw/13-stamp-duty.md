@@ -1,6 +1,6 @@
 # Stamp Duty — Malaysia (印花税 / Duti Setem)
 
-Stamp duty is charged on instruments (documents), most commonly on property transfers and loan agreements. Verified against PwC Malaysia / LHDN (current for 2025).
+Stamp duty is charged on instruments (documents), most commonly on property transfers and loan agreements. See Finance Act 2025 (Act 874), sections 25 and 29(b), for transfers from 1 January 2026.
 
 ## Instrument of Transfer (MOT) — Ad Valorem Rates
 
@@ -30,11 +30,11 @@ Example: a RM450,000 loan → 0.5% × RM450,000 = RM2,250.
 
 ## Foreign Buyers
 
-Non-citizen individuals and foreign-owned companies (excluding permanent residents) currently pay a flat **4%** MOT stamp duty on residential property, regardless of price. (Budget 2026 proposed raising this to a flat rate of up to 8% for instruments executed on/after 1 January 2026 — verify current status before relying on it.)
+From 1 January 2026, foreign companies and individuals who are neither Malaysian citizens nor permanent residents pay RM8 per RM100 or part thereof on residential property, based on the higher of consideration and market value. Other real property transfers for these buyers remain at RM4 per RM100 or part thereof.
 
 ## First-Time Homebuyer Exemption
 
-First-time buyers of residential property priced up to **RM500,000** receive a **100% exemption** on BOTH the instrument of transfer (MOT) and the loan agreement stamp duty. This incentive has been extended to 31 December 2027.
+Qualifying Malaysian citizen first-time buyers of residential property priced up to **RM500,000** receive a **100% exemption** on BOTH the instrument of transfer (MOT) and the loan agreement stamp duty. This incentive has been extended to 31 December 2027.
 
 So a Malaysian first-time buyer purchasing a RM450,000 home pays **RM0** stamp duty (both MOT and loan exempt).
 

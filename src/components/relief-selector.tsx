@@ -17,6 +17,7 @@ import { FINANCE_ACT_2025, getReliefDefinitions } from "@/engine/tax-reliefs";
 interface ReliefSelectorProps {
   yearOfAssessment: number;
   claims: ReliefClaim[];
+  spouseEligible?: boolean;
   onClaimsChange: (claims: ReliefClaim[]) => void;
 }
 
@@ -43,13 +44,14 @@ function groupByCategory(definitions: ReliefDefinition[]) {
 export function ReliefSelector({
   yearOfAssessment,
   claims,
+  spouseEligible = false,
   onClaimsChange,
 }: ReliefSelectorProps) {
   const t = useTranslations("reliefs");
   const tCalc = useTranslations("calculator");
   const tCommon = useTranslations("common");
   const tCat = useTranslations("categories");
-  const definitions = getReliefDefinitions(yearOfAssessment);
+  const definitions = getReliefDefinitions(yearOfAssessment).filter(d=>spouseEligible || !["spouse","disabled_spouse"].includes(d.id));
   const groups = groupByCategory(definitions);
   const [openCategories, setOpenCategories] = useState<Set<string>>(
     new Set(["personal"]),
@@ -165,7 +167,7 @@ export function ReliefSelector({
                             <a className="underline" href={FINANCE_ACT_2025+"#page=7"} target="_blank" rel="noopener noreferrer">Act 874 §6(a)(iii)</a>
                           </p>
                         )}
-                      {checked && def.id === "child_under_18" && (
+                      {checked && /^(child_|disabled_child)/.test(def.id) && (
                         <div className="stepper">
                           <button
                             type="button"

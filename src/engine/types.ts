@@ -82,7 +82,7 @@ export interface CorporateTaxInput {
   chargeableIncome: number;
   isSme: boolean; // Qualifies for SME preferential rates
   paidUpCapital: number; // RM — SME if <= RM2.5M
-  annualRevenue: number; // RM — SME if < RM50M
+  annualRevenue: number; // RM — SME if ≤ RM50M
   // SME disqualifiers (Income Tax Act s2A/s2B; foreign ownership rule from YA2024)
   isSubsidiaryOfLargeCompany?: boolean; // related to a company with paid-up capital > RM2.5M
   foreignOwnershipOver20Pct?: boolean;  // > 20% shares held by foreign companies / non-citizens

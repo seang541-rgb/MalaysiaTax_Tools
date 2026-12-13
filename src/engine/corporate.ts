@@ -6,9 +6,9 @@ import {
 } from "./types";
 
 /**
- * Malaysia Corporate Tax Rates YA2025
+ * Malaysia Corporate Tax Rates YA2025 and YA2026
  *
- * SME (paid-up capital <= RM2.5M AND annual revenue < RM50M):
+ * SME (paid-up capital <= RM2.5M AND gross business income <= RM50M):
  *   - First RM150,000: 15%
  *   - RM150,001 – RM600,000: 17%
  *   - Above RM600,000: 24%
@@ -40,7 +40,7 @@ function checkSmeEligibility(input: CorporateTaxInput): boolean {
   if (input.isSubsidiaryOfLargeCompany) return false;
   // From YA2024: > 20% foreign company / non-citizen ownership disqualifies
   if (input.foreignOwnershipOver20Pct) return false;
-  return input.paidUpCapital <= 2500000 && input.annualRevenue < 50000000;
+  return input.paidUpCapital <= 2500000 && input.annualRevenue <= 50000000;
 }
 
 export function calculateCorporateTax(

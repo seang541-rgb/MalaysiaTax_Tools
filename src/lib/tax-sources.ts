@@ -48,8 +48,9 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     ],
   },
   corporate: {
-    verified: "2026-06",
+    verified: "2026-12",
     sources: [
+      {label:"PwC · Corporate income tax",url:"https://www.pwc.com/my/en/publications/mtb/corporate-income-tax.html"},
       {
         label: "LHDN — Company Tax Rates",
         url: "https://www.hasil.gov.my/en/company/company-tax-rate/",
@@ -78,8 +79,9 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     ],
   },
   "stamp-duty": {
-    verified: "2026-06",
+    verified: "2026-12",
     sources: [
+      {label:"Act 874 §§25, 29(b)",url:FINANCE_ACT_2025+"#page=22"},
       { label: "LHDN - Stamp Duty", url: "https://www.hasil.gov.my/en/stamp-duty/" },
     ],
   },

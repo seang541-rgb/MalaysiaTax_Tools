@@ -73,7 +73,8 @@ describe("Personal Tax Engine", () => {
 
     it("should apply spouse rebate for married with no-income spouse", () => {
       const result = calculatePersonalTax(makeInput({
-        income: income(40000),
+        income: income(44000),
+        reliefs:[...PERSONAL_RELIEF,{reliefId:"spouse",amount:4000}],
         maritalStatus: "married",
         spouseHasIncome: false,
       }));
@@ -186,7 +187,7 @@ describe("Personal Tax Engine", () => {
 
     it("charges 2% on dividend income above RM100,000", () => {
       const result = calculatePersonalTax(makeInput({ income: div(150000) }));
-      expect(result.dividendTax).toBe(1000); // 2% of 50000
+      expect(result.dividendTax).toBe(820); // 2% of (50000 - 9000)
     });
 
     it("rejects unsupported YA2024 instead of applying later rules", () => {
@@ -195,19 +196,19 @@ describe("Personal Tax Engine", () => {
       )).toThrow("Unsupported YA: 2024");
     });
 
-    it("rebate does not offset dividend tax", () => {
+    it("allocates reliefs before testing total income for rebate", () => {
       const result = calculatePersonalTax(makeInput({
         income: { employment: 40000, commission: 0, rental: 0, interest: 0, dividend: 150000, other: 0 },
         reliefs: PERSONAL_RELIEF,
       }));
-      // chargeable 31000 -> income tax 480 -> rebate 400 -> 80; dividend tax 1000 separate
-      expect(result.taxAfterRebateAndZakat).toBe(80);
-      expect(result.dividendTax).toBe(1000);
-      expect(result.balanceTaxPayable).toBe(1080);
+      // 81k chargeable: 36k progressive (660) and 45k dividends (900)
+      expect(result.taxAfterRebateAndZakat).toBe(1560);
+      expect(result.dividendTax).toBe(900);
+      expect(result.balanceTaxPayable).toBe(1560);
     });
 
-    it("charges 2% only on the cent above RM100,000", () => {
-      const result = calculatePersonalTax(makeInput({ income: div(100001) }));
+    it("with no reliefs charges 2% on a ringgit above RM100,000", () => {
+      const result = calculatePersonalTax(makeInput({ income: div(100001),reliefs:[] }));
       expect(result.dividendTax).toBe(0.02); // 2% of 1
     });
 
@@ -215,7 +216,7 @@ describe("Personal Tax Engine", () => {
       const result = calculatePersonalTax(
         makeInput({ yearOfAssessment: 2026, income: div(150000) })
       );
-      expect(result.dividendTax).toBe(1000);
+      expect(result.dividendTax).toBe(820);
     });
   });
 });

@@ -22,6 +22,7 @@ export function StampDutyCalculator() {
 
   const [propertyPrice, setPropertyPrice] = useState(0);
   const [buyerType, setBuyerType] = useState<StampBuyerType>("citizen_pr");
+  const [nonResidential,setNonResidential]=useState(false);
   const [loanAmount, setLoanAmount] = useState(0);
   const [firstTimeBuyer, setFirstTimeBuyer] = useState(false);
 
@@ -33,12 +34,14 @@ export function StampDutyCalculator() {
     return calculateStampDuty({
       propertyPrice,
       buyerType,
+      nonResidential,
       loanAmount,
       firstTimeBuyer,
     });
-  }, [propertyPrice, buyerType, loanAmount, firstTimeBuyer]);
+  }, [propertyPrice, buyerType, nonResidential, loanAmount, firstTimeBuyer]);
 
   function handleReset() {
+    setNonResidential(false);
     setPropertyPrice(0);
     setBuyerType("citizen_pr");
     setLoanAmount(0);
@@ -72,7 +75,8 @@ export function StampDutyCalculator() {
 
           <MoneyField id="sd-loan" label={t("loanAmount")} value={loanAmount} onChange={setLoanAmount} hint={t("loanHint")} />
 
-          {isLocal && (
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={nonResidential} onChange={e=>setNonResidential(e.target.checked)}/>{t("nonResidential")}</label>
+          {isLocal && !nonResidential && (
             <label className={`flex items-start gap-2 text-sm ${eligibleByPrice ? "cursor-pointer" : "opacity-60"}`}>
               <input
                 type="checkbox"

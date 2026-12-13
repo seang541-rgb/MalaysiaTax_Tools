@@ -1,3 +1,4 @@
+import { annualSocialRelief } from "@/engine/employer-contributions";
 import { checkEInvoicePhase } from "@/engine/e-invoice";
 import { calculateBatchPcb } from "@/engine/batch-pcb";
 import {
@@ -908,7 +909,7 @@ function buildStampDutyContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "stamp_duty_calculator",
-    context: exactContext("Property stamp duty (YA2025)", [
+    context: exactContext("Property stamp duty (2026)", [
       `Buyer type: ${buyerType}.`,
       `Property price: ${formatRM(result.propertyPrice)}.`,
       `Loan amount: ${formatRM(result.loanAmount)}.`,
@@ -1190,7 +1191,7 @@ function buildTaxComputationContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "tax_computation_calculator",
-    context: exactContext("Corporate tax computation (YA2025)", [
+    context: exactContext("Corporate tax computation (YA2026)", [
       `Profit before tax: ${formatRM(result.profitBeforeTax)}.`,
       `Total add-backs: ${formatRM(result.totalAddBacks)}.`,
       `Total non-taxable income: ${formatRM(result.totalNonTaxable)}.`,
@@ -1268,7 +1269,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
 
   if (wantsSme) {
     const result = calculateCorporateTax({
-      yearOfAssessment: 2025,
+      yearOfAssessment: 2026,
       chargeableIncome,
       isSme: true,
       paidUpCapital: paidUpCapital ?? 0,
@@ -1280,7 +1281,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
     return {
       ...emptyResult,
       toolName: "corporate_tax_calculator",
-      context: exactContext("SME corporate tax (YA2025)", [
+      context: exactContext("SME corporate tax (YA2026)", [
         `Chargeable income: ${formatRM(result.chargeableIncome)}.`,
         `Paid-up capital: ${formatRM(paidUpCapital ?? 0)}.`,
         `Annual revenue: ${formatRM(annualRevenue ?? 0)}.`,
@@ -1294,7 +1295,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
   }
 
   const standardResult = calculateCorporateTax({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     chargeableIncome,
     isSme: false,
     paidUpCapital: paidUpCapital ?? 9_999_999_999,
@@ -1311,7 +1312,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
 
   if (!wantsStandard) {
     const smeResult = calculateCorporateTax({
-      yearOfAssessment: 2025,
+      yearOfAssessment: 2026,
       chargeableIncome,
       isSme: true,
       paidUpCapital: paidUpCapital ?? 2_500_000,
@@ -1328,7 +1329,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "corporate_tax_calculator",
-    context: exactContext("Standard corporate tax (YA2025)", lines),
+    context: exactContext("Standard corporate tax (YA2026)", lines),
     usedDeterministic: true,
   };
 }
@@ -1448,7 +1449,7 @@ function buildPersonalTaxContext(message: string): AgentContextResult {
   if (income.isMonthly) {
     reliefs.push(
       { reliefId: "epf_employee", amount: Math.min(annualIncome * 0.11, 4_000) },
-      { reliefId: "socso_eis", amount: 350 }
+      { reliefId: "socso_eis", amount: annualSocialRelief(annualIncome) }
     );
   }
 
@@ -1485,7 +1486,7 @@ function buildPersonalTaxContext(message: string): AgentContextResult {
     income.isMonthly
       ? `Estimated EPF employee relief: ${formatRM(Math.min(annualIncome * 0.11, 4_000))}`
       : "",
-    income.isMonthly ? "Estimated SOCSO/EIS relief: RM350" : "",
+    income.isMonthly ? `Estimated SOCSO/EIS relief: ${formatRM(annualSocialRelief(annualIncome))}` : "",
     `Total reliefs used: ${formatRM(result.totalReliefs)}`,
     `Chargeable income: ${formatRM(result.chargeableIncome)}`,
     `Tax before rebate: ${formatRM(result.taxBeforeRebate)}`,
