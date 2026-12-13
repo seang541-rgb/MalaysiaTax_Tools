@@ -20,14 +20,30 @@ function calculateReliefs(
   yearOfAssessment: number
 ): number {
   const definitions = getReliefDefinitions(yearOfAssessment);
-  let total = 0;
-  for (const claim of claims) {
-    const def = definitions.find((d) => d.id === claim.reliefId);
-    if (def) {
-      total += Math.min(claim.amount, def.maxAmount);
-    }
+  const amounts = new Map<string, number>();
+  for (const { reliefId, amount } of claims) {
+    const def = definitions.find(d => d.id === reliefId);
+    if (!def || !Number.isFinite(amount) || amount <= 0) continue;
+    const sum = (amounts.get(reliefId) ?? 0) + Math.min(amount, def.maxAmount);
+    // Quick mode sends a separate claim per child.
+    const perChild = /^(child_|disabled_child)/.test(reliefId);
+    amounts.set(reliefId, perChild ? sum : Math.min(sum, def.maxAmount));
   }
-  return total;
+  function pool(key: string, cap: number, ids: string[]) {
+    let sum = 0;
+    for (const id of ids) {
+      sum += amounts.get(id) ?? 0;
+      amounts.delete(id);
+    }
+    amounts.set(key, Math.min(sum, cap));
+  }
+  if (yearOfAssessment === 2026) {
+    pool("screening", 1000, ["medical_examination", "mental_health"]);
+    pool("health", 10000, ["medical_serious_disease", "medical_fertility",
+      "medical_vaccination", "dental_examination", "screening", "learning_disability"]);
+    pool("education", 7000, ["education_self", "upskilling"]);
+  }
+  return [...amounts.values()].reduce((a, b) => a + b, 0);
 }
 
 function calculateTaxByBands(
@@ -90,7 +106,7 @@ export function calculatePersonalTax(
   // Dividend tax is a separate charge — not reducible by rebate or zakat.
   const dividendTax = calculateDividendTax(input);
 
-  const totalPcbPaid = input.monthlyPcbPaid * 12;
+  const totalPcbPaid = input.annualPcbPaid ?? input.monthlyPcbPaid * 12;
   const balanceTaxPayable = taxAfterRebateAndZakat + dividendTax - totalPcbPaid;
 
   return {

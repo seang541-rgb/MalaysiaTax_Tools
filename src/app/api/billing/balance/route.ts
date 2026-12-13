@@ -1,8 +1,11 @@
 import { billingErrorResponse } from "@/lib/billing/errors";
-import { getBalance } from "@/lib/billing/credits";
+import { getWallet } from "@/lib/billing/credits";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return billingErrorResponse("AUTH_REQUIRED", 401, "Sign-in is unavailable.");
+  }
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -12,7 +15,7 @@ export async function GET() {
     return billingErrorResponse("AUTH_REQUIRED", 401, "Please sign in.");
   }
 
-  const balance = await getBalance(user.id);
+  const wallet = await getWallet(user.id);
 
-  return Response.json({ balance });
+  return Response.json(wallet, { headers: { "Cache-Control": "private, no-store" } });
 }

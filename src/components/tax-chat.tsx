@@ -191,6 +191,7 @@ export function TaxChat() {
           return updated;
         });
       } finally {
+        window.dispatchEvent(new Event("mytax:credits-updated"));
         setIsTyping(false);
         abortRef.current = null;
       }

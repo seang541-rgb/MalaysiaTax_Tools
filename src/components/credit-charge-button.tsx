@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +24,6 @@ interface CreditChargeButtonProps {
 
 export function CreditChargeButton({
   feature,
-  requestSummary,
   disabled = false,
   onCharged,
   children,
@@ -35,6 +34,17 @@ export function CreditChargeButton({
   const t = useTranslations("creditUse");
   const [isCharging, setIsCharging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [trials, setTrials] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => fetch("/api/billing/balance")
+      .then(res => res.ok ? res.json() : null)
+      .then(wallet => { if (active) setTrials(wallet?.trialsRemaining ?? null); })
+      .catch(() => { if (active) setTrials(null); });
+    void refresh();
+    window.addEventListener("mytax:credits-updated", refresh);
+    return () => { active = false; window.removeEventListener("mytax:credits-updated", refresh); };
+  }, []);
   const credits = BILLING_FEATURE_COSTS[feature];
 
   async function handleCharge() {
@@ -45,7 +55,7 @@ export function CreditChargeButton({
       const response = await fetch("/api/billing/consume", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ feature, requestSummary }),
+        body: JSON.stringify({ feature, trialOnly: Boolean(trials) }),
       });
       const data = await response.json().catch(() => null);
 
@@ -55,6 +65,7 @@ export function CreditChargeButton({
           setError(t("authRequired"));
         } else if (code === "INSUFFICIENT_CREDITS") {
           setError(t("insufficientCredits"));
+          window.dispatchEvent(new Event("mytax:credits-updated"));
         } else {
           setError(t("failed"));
         }
@@ -64,7 +75,7 @@ export function CreditChargeButton({
       if (typeof data?.balance === "number") {
         window.dispatchEvent(
           new CustomEvent("mytax:credits-updated", {
-            detail: { balance: data.balance },
+            detail: { balance: data.balance, trialsRemaining: data.trialsRemaining },
           })
         );
       }
@@ -82,13 +93,13 @@ export function CreditChargeButton({
       <Button
         size={size}
         variant={variant}
-        className={className}
+        className={`h-auto min-h-11 max-w-full flex-wrap whitespace-normal ${className ?? ""}`}
         disabled={disabled || isCharging}
         onClick={handleCharge}
       >
         {isCharging
           ? t("processing")
-          : children ?? t("useCredits", { credits })}
+          : <>{children && <span>{children} · </span>}{trials ? t("tryOnce") : t("useCredits", { credits })}</>}
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

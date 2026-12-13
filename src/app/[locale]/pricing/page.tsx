@@ -30,7 +30,7 @@ export default async function PricingPage({
       <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-stretch">
         <div className="rounded-lg border border-emerald-100 bg-white p-6 shadow-sm md:p-8">
           <p className="mb-3 text-sm font-medium text-emerald-700">
-            Credits and billing
+            MYTax
           </p>
           <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-zinc-950 md:text-4xl">
             {t("title")}
@@ -40,12 +40,12 @@ export default async function PricingPage({
           </p>
         </div>
         <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-zinc-500">Billing model</p>
+          <p className="text-sm font-medium text-zinc-500">Stripe Checkout</p>
           <p className="mt-3 text-2xl font-semibold text-zinc-950">
-            One-time credits
+            {locale === "zh" ? "按需购买积分" : locale === "ms" ? "Pembelian sekali" : "One-time credits"}
           </p>
           <p className="mt-2 text-sm leading-6 text-zinc-600">
-            Buy credits when needed. Paid tools show the cost before a run.
+            {t("freeNote")}
           </p>
         </div>
       </section>
@@ -57,7 +57,7 @@ export default async function PricingPage({
         disclaimerLabel={tFooter("disclaimer")}
       />
       <PricingTrustPanel locale={locale} />
-      <p className="text-sm text-zinc-600">{t("freeNote")}</p>
+
     </div>
   );
 }

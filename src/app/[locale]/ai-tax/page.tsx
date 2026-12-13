@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AiTaxWorkspace } from "@/components/ai-tax-workspace";
@@ -18,6 +19,7 @@ export async function generateMetadata({
 }
 
 function getWorkspaceCopy(locale: string) {
+  const price = BILLING_FEATURE_COSTS.ai_tax_question;
   if (locale === "zh") {
     return {
       prompts: [
@@ -26,7 +28,7 @@ function getWorkspaceCopy(locale: string) {
         "\u54ea\u4e9b business expenses \u4e0d\u80fd\u6263\u7a0e\uff1f",
         "\u4ec0\u4e48\u65f6\u5019\u9700\u8981\u6ce8\u518c SST\uff1f",
       ],
-      credit: "\u6bcf\u6b21 AI \u56de\u7b54\u6263 1 credit",
+      credit: `5 次共享体验用完后，每次回答 ${price} 积分`,
       context: "Malaysia tax context",
       tools: "\u53ef\u8f6c\u53bb calculator",
       promptTitle: "\u53ef\u4ee5\u8fd9\u6837\u95ee",
@@ -38,7 +40,7 @@ function getWorkspaceCopy(locale: string) {
       contextApplyLabel: "\u5957\u7528\u80cc\u666f",
       contextFields: [
         ["\u7eb3\u7a0e\u4eba\u7c7b\u578b", "Sdn Bhd / \u4e2a\u4eba"],
-        ["\u4f30\u7a0e\u5e74", "YA 2025"],
+        ["\u4f30\u7a0e\u5e74", "YA 2026"],
         ["\u6536\u5165 / \u8425\u4e1a\u989d", "RM 0.00"],
         ["\u6263\u9664 / \u51cf\u514d", "\u65b0\u589e\u9879\u76ee"],
         ["\u6587\u4ef6", "\u4e0a\u4f20 / \u7c98\u8d34"],
@@ -54,7 +56,7 @@ function getWorkspaceCopy(locale: string) {
         "Perbelanjaan perniagaan mana tidak boleh ditolak?",
         "Bila perlu daftar SST?",
       ],
-      credit: "1 credit setiap jawapan AI",
+      credit: `Selepas 5 percubaan bersama, ${price} kredit setiap jawapan`,
       context: "Konteks cukai Malaysia",
       tools: "Boleh buka kalkulator",
       promptTitle: "Cuba tanya",
@@ -66,7 +68,7 @@ function getWorkspaceCopy(locale: string) {
       contextApplyLabel: "Guna konteks",
       contextFields: [
         ["Jenis pembayar cukai", "Sdn Bhd / Individu"],
-        ["Tahun taksiran", "YA 2025"],
+        ["Tahun taksiran", "YA 2026"],
         ["Pendapatan / hasil", "RM 0.00"],
         ["Pelepasan / potongan", "Tambah item"],
         ["Dokumen", "Muat naik / tampal"],
@@ -81,7 +83,7 @@ function getWorkspaceCopy(locale: string) {
       "What business expenses are not deductible?",
       "When do I need to register SST?",
     ],
-    credit: "1 credit per AI answer",
+    credit: `After 5 shared trials, ${price} credit per answer`,
     context: "Malaysia tax context",
     tools: "Can route to calculators",
     promptTitle: "Try asking",
@@ -93,7 +95,7 @@ function getWorkspaceCopy(locale: string) {
     contextApplyLabel: "Apply context",
     contextFields: [
       ["Taxpayer type", "Sdn Bhd / Individual"],
-      ["Year of assessment", "YA 2025"],
+      ["Year of assessment", "YA 2026"],
       ["Income / revenue", "RM 0.00"],
       ["Reliefs or deductions", "Add item"],
       ["Documents", "Upload / paste"],

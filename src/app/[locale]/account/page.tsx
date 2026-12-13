@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { getBalance } from "@/lib/billing/credits";
+import { getWallet } from "@/lib/billing/credits";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ChangePasswordForm } from "@/components/change-password-form";
 
@@ -21,7 +21,7 @@ export default async function AccountPage({
 
   if (!user) redirect(`/${locale}/pricing`);
 
-  const balance = await getBalance(user.id);
+  const { balance, trialsRemaining } = await getWallet(user.id);
   const { data: transactions } = await supabase
     .from("credit_transactions")
     .select("id,amount,kind,feature,description,created_at")
@@ -35,6 +35,7 @@ export default async function AccountPage({
       <section className="mt-6 rounded-lg border bg-card p-5">
         <p className="text-sm text-muted-foreground">{t("creditBalance")}</p>
         <p className="mt-2 text-4xl font-bold">{balance}</p>
+        <p>{t("trials", { count: trialsRemaining })}</p>
       </section>
       <section className="mt-6 rounded-lg border bg-card p-5">
         <h2 className="font-semibold">{t("recentActivity")}</h2>

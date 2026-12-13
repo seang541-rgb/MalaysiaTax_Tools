@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Kalkulator Cukai Malaysia 2026",
-    "description": "Kalkulator cukai pendapatan peribadi Malaysia percuma. Kira cukai tahun taksiran terkini anda dengan semua pelepasan dan potongan LHDN."
+    "description": "Anggaran cukai individu pemastautin Malaysia dan PCB percuma bagi TT2026."
   },
   "nav": {
     "home": "Utama",
@@ -9,6 +9,9 @@
     "about": "Tentang"
   },
   "calculator": {
+    "annualPcb": "Jumlah PCB dibayar (Borang EA)",
+    "estimateNote": "Anggaran pemastautin · semak dengan HASiL sebelum memfailkan.",
+    "assumptions": "Anggaran 12 bulan, KWSP 11% hingga RM4,000 dan PERKESO/SIP RM350. Gunakan mod penuh untuk amaun sebenar.",
     "title": "Kalkulator Cukai Pendapatan Peribadi",
     "subtitle": "Kira cukai pendapatan peribadi Malaysia anda",
     "yearOfAssessment": "Tahun Taksiran",
@@ -82,7 +85,7 @@
     "items": [
       { "q": "Berapa gaji sebelum saya mula bayar cukai pendapatan?", "a": "Selepas pelepasan peribadi automatik RM9,000, individu pemastautin dengan pendapatan bercukai sehingga RM5,000 bayar 0%. Secara praktikal, dengan pelepasan peribadi dan KWSP sahaja, anda biasanya mula kena cukai apabila pendapatan tahunan melebihi kira-kira RM37,000–40,000. Guna kalkulator di atas untuk angka tepat." },
       { "q": "Bilakah tarikh akhir pemfailan cukai?", "a": "Pendapatan penggajian (Borang BE): 30 April (kertas) atau 15 Mei (e-Filing). Pendapatan perniagaan (Borang B, milikan tunggal): 30 Jun (kertas) atau 15 Julai (e-Filing). Syarikat failkan Borang C dalam 7 bulan selepas akhir tahun kewangan." },
-      { "q": "Apakah pelepasan cukai peribadi utama (TT2025)?", "a": "Individu RM9,000 (automatik), pasangan RM4,000, anak bawah 18 RM2,000 setiap seorang, KWSP sehingga RM4,000, insurans hayat sehingga RM3,000, gaya hidup sehingga RM2,500, perubatan ibu bapa sehingga RM8,000, dan lain-lain — lebih 20 pelepasan. Kalkulator penuh menyenaraikan semuanya." },
+      { "q": "Apakah pelepasan cukai peribadi utama (TT2026)?", "a": "Individu RM9,000 (automatik), pasangan RM4,000, anak bawah 18 RM2,000 setiap seorang, KWSP sehingga RM4,000, insurans hayat sehingga RM3,000, gaya hidup sehingga RM2,500, perubatan ibu bapa sehingga RM8,000, dan lain-lain — lebih 20 pelepasan. Kalkulator penuh menyenaraikan semuanya." },
       { "q": "Apakah PCB / MTD?", "a": "PCB (Potongan Cukai Bulanan) ialah cukai pendapatan pendahuluan yang ditolak majikan daripada gaji anda setiap bulan. Pada akhir tahun ia dibandingkan dengan cukai sebenar — anda dapat bayaran balik atau bayar bezanya." },
       { "q": "Adakah kalkulator MYTax percuma?", "a": "Ya. Kalkulator cukai pendapatan peribadi adalah percuma sepenuhnya tanpa pendaftaran. Sesetengah alat lanjutan dan pembantu cukai AI menggunakan kredit prabayar." }
     ]
@@ -115,14 +118,22 @@
     "housing": "Perumahan"
   },
   "reliefs": {
+    "learning_disability": "Penilaian dan intervensi masalah pembelajaran",
+    "tourism": "Tiket tarikan pelancongan, seni dan budaya yang layak",
+    "support_equipment": "Peralatan sokongan orang kurang upaya",
+    "child_pre_u": "Anak dalam pengajian prauniversiti sepenuh masa",
+    "ev_charging26": "Pengecas EV, mesin kompos, pengisar sisa makanan dan CCTV (had bersama)",
+    "childcare_fees26": "Taska atau tadika (≤6), pusat jagaan (≤12)",
+    "life_insurance26": "Insurans hayat termasuk anak tanggungan atau KWSP sukarela",
+    "housing_loan_interest26": "Faedah rumah pertama · hingga RM5,000 jika harga > RM500k hingga RM750k",
     "individual": "Pelepasan Individu",
     "disabled_individual": "Individu Kurang Upaya (Tambahan)",
     "spouse": "Pelepasan Pasangan",
     "disabled_spouse": "Pasangan Kurang Upaya (Tambahan)",
     "child_under_18": "Anak (Bawah 18 tahun)",
-    "child_18_plus_studying": "Anak (18+ dalam pendidikan)",
+    "child_18_plus_studying": "Anak 18+ di pengajian tinggi yang layak",
     "disabled_child": "Anak Kurang Upaya",
-    "disabled_child_studying": "Anak Kurang Upaya (Belajar)",
+    "disabled_child_studying": "Anak kurang upaya di pengajian tinggi yang layak (jumlah, jangan tuntut dua kali)",
     "medical_serious_disease": "Perubatan - Penyakit Serius",
     "medical_fertility": "Perubatan - Rawatan Kesuburan",
     "medical_examination": "Pemeriksaan Perubatan",
@@ -452,6 +463,9 @@
     "disclaimer": "Kadar, tempoh dan syarat insentif berubah dengan setiap Belanjawan dan berbeza mengikut projek. Ini hanya titik permulaan — berunding dengan MIDA/MDEC atau penasihat cukai berlesen sebelum menetapkan struktur pelaburan."
   },
   "nav2": {
+    "start": "Utama",
+    "tools": "Alat",
+    "wallet": "Kredit",
     "personalTax": "Cukai Peribadi",
     "corporateTax": "Cukai Korporat",
     "batchPcb": "PCB Berkumpulan",
@@ -477,7 +491,7 @@
     "switchToSignUp": "Daftar akaun baharu",
     "switchToSignIn": "Saya sudah ada akaun",
     "passwordHint": "Gunakan sekurang-kurangnya 6 aksara.",
-    "accountCreated": "Sahkan akaun melalui emel anda, kemudian log masuk. Jika emel tidak sampai, alamat ini mungkin sudah mempunyai akaun; cuba log masuk. 5 starter credits sudah dikaitkan dengan akaun.",
+    "accountCreated": "Sahkan akaun melalui emel anda, kemudian log masuk. Jika emel tidak sampai, alamat ini mungkin sudah mempunyai akaun; cuba log masuk. Cukai individu dan anggaran asas PCB percuma. Akaun baharu mendapat 5 percubaan bersama untuk AI dan alat lanjutan. Kredit digunakan selepas itu.",
     "emailRegistered": "Emel ini sudah didaftarkan. Sila log masuk.",
     "forgotPassword": "Lupa kata laluan?",
     "resetPasswordTitle": "Tetapkan semula kata laluan",
@@ -494,22 +508,23 @@
   },
   "pricing": {
     "title": "Harga",
-    "subtitle": "Beli credits untuk bantuan cukai AI dan alat perniagaan lanjutan.",
+    "subtitle": "Beli kredit untuk bantuan cukai AI dan alat perniagaan lanjutan.",
     "checkoutNotice": "Dengan membeli kredit, anda mengakui bahawa pengiraan MYTax dan jawapan AI adalah untuk rujukan sahaja dan bukan pengganti nasihat cukai profesional. Lihat Penafian penuh.",
-    "buy": "Beli credits",
-    "freeNote": "Kalkulator cukai pendapatan peribadi kekal percuma. Akaun baharu menerima 5 starter credits."
+    "buy": "Beli kredit",
+    "freeNote": "Cukai individu dan anggaran asas PCB percuma. Akaun baharu mendapat 5 percubaan bersama untuk AI dan alat lanjutan. Kredit digunakan selepas itu."
   },
   "billing": {
     "successTitle": "Bayaran diterima",
-    "successDesc": "Credits anda akan muncul selepas Stripe mengesahkan bayaran. Biasanya hanya beberapa saat.",
+    "successDesc": "kredit anda akan muncul selepas Stripe mengesahkan bayaran. Biasanya hanya beberapa saat.",
     "viewAccount": "Lihat akaun",
     "tryAi": "Cuba AI Tax"
   },
   "account": {
+    "trials": "Baki percubaan: {count}",
     "title": "Akaun",
-    "creditBalance": "Baki credit",
+    "creditBalance": "Baki kredit",
     "recentActivity": "Aktiviti terkini",
-    "noActivity": "Tiada aktiviti credit lagi.",
+    "noActivity": "Tiada aktiviti kredit lagi.",
     "changePassword": "Tukar kata laluan",
     "resetPasswordPrompt": "Masukkan kata laluan baharu untuk melengkapkan tetapan semula akaun.",
     "newPassword": "Kata laluan baharu",
@@ -520,22 +535,23 @@
     "passwordUpdateFailed": "Tidak dapat mengemas kini kata laluan. Sila cuba lagi."
   },
   "paidGate": {
-    "checkingTitle": "Menyemak credits",
+    "checkingTitle": "Menyemak kredit",
     "checkingDesc": "Sila tunggu sebentar.",
     "authTitle": "Log masuk diperlukan",
-    "authDesc": "Alat ini menggunakan credits. Sila log masuk sebelum menggunakan alat berbayar MYTax.",
-    "noCreditsTitle": "Credits diperlukan",
-    "noCreditsDesc": "Alat ini tersedia selepas anda membeli credits. Kalkulator cukai peribadi kekal percuma.",
-    "buyCredits": "Beli credits",
+    "authDesc": "Cukai individu dan anggaran asas PCB percuma. Akaun baharu mendapat 5 percubaan bersama untuk AI dan alat lanjutan. Kredit digunakan selepas itu.",
+    "noCreditsTitle": "kredit diperlukan",
+    "noCreditsDesc": "Alat ini tersedia selepas anda membeli kredit. Kalkulator cukai peribadi kekal percuma.",
+    "buyCredits": "Beli kredit",
     "retry": "Semak semula"
   },
   "creditUse": {
-    "unlockTitle": "Credits diperlukan",
-    "useCredits": "Guna {credits} credits",
-    "processing": "Menolak credits...",
+    "tryOnce": "Guna 1 percubaan percuma",
+    "unlockTitle": "Buka alat ini",
+    "useCredits": "Guna {credits} kredit",
+    "processing": "Menolak kredit...",
     "authRequired": "Sila log masuk sebelum menggunakan alat ini.",
-    "insufficientCredits": "Credits tidak mencukupi. Sila beli credits tambahan.",
-    "failed": "Tidak dapat menolak credits. Sila cuba lagi."
+    "insufficientCredits": "kredit tidak mencukupi. Sila beli kredit tambahan.",
+    "failed": "Tidak dapat menolak kredit. Sila cuba lagi."
   },
   "sourceNote": {
     "verified": "Kadar disahkan setakat {date}",
@@ -802,7 +818,7 @@
     "send": "Hantar",
     "disclaimer": "Jawapan adalah untuk rujukan sahaja. Rujuk LHDN atau perunding cukai untuk nasihat rasmi.",
     "authRequired": "Sila log masuk untuk menggunakan MYTax AI.",
-    "insufficientCredits": "Credits tidak mencukupi. Sila beli credits di halaman Harga.",
+    "insufficientCredits": "kredit tidak mencukupi. Sila beli kredit di halaman Harga.",
     "serviceUnavailable": "MYTax AI tidak tersedia buat sementara waktu. Sila cuba lagi."
   },
   "common": {
@@ -872,7 +888,7 @@
     "s7Desc": "Kami boleh mengemas kini Penafian ini pada bila-bila masa. Penggunaan berterusan selepas perubahan bermakna anda menerima versi yang dikemas kini."
   },
   "jointAssessment": {
-    "metaTitle": "Kalkulator Taksiran Bersama vs Berasingan Malaysia 2025",
+    "metaTitle": "Kalkulator Taksiran Bersama vs Berasingan Malaysia 2026",
     "metaDescription": "Bandingkan taksiran cukai bersama dan berasingan untuk pasangan berkahwin di Malaysia. Masukkan pendapatan dan pelepasan setiap pasangan untuk lihat kaedah mana bayar cukai lebih rendah.",
     "h1": "Kalkulator Taksiran Bersama vs Berasingan",
     "intro": "Pasangan berkahwin di Malaysia boleh ditaksir secara berasingan (setiap seorang atas pendapatan sendiri) atau bersama (digabungkan di bawah satu pasangan, dengan pelepasan suami/isteri tambahan RM4,000). Masukkan pendapatan dan pelepasan setiap pasangan untuk lihat kaedah mana membayar cukai lebih rendah. Ini anggaran sahaja — sahkan dengan LHDN.",
@@ -931,7 +947,7 @@
   },
   "soleProprietor": {
     "page": {
-      "metaTitle": "Kalkulator Cukai Pemilik Tunggal Malaysia (YA2025)",
+      "metaTitle": "Kalkulator Cukai Pemilik Tunggal Malaysia (YA2026)",
       "metaDescription": "Anggar cukai pendapatan untuk pemilik tunggal atau perkongsian Malaysia. Keuntungan perniagaan dicukai pada kadar individu pemastautin selepas pelepasan — dengan tarikh akhir Borang B.",
       "h1": "Kalkulator Cukai Pemilik Tunggal",
       "intro": "Pemilik tunggal dan rakan kongsi dicukai sebagai individu atas keuntungan perniagaan, pada kadar progresif pemastautin selepas pelepasan peribadi. Masukkan pendapatan perniagaan bersih untuk anggar cukai kena bayar dan banding dengan memperbadankan. Anggaran sahaja; sahkan dengan LHDN."

@@ -43,11 +43,11 @@ export function DeadlineCountdown() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-left hover:bg-muted/40 transition-colors"
+        className="flex flex-wrap w-full items-center gap-2 px-4 py-2.5 text-sm text-left hover:bg-muted/40 transition-colors"
       >
         <Clock className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
         <span className="text-muted-foreground shrink-0">{t("nextLabel")}</span>
-        <span className="font-medium truncate">{t(`items.${next.id}`)}</span>
+        <span className="order-last w-full font-medium">{t(`items.${next.id}`)}</span>
         <span className="shrink-0 text-xs font-semibold tabular-nums px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
           {nextLabel}
         </span>

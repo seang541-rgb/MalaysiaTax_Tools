@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "马来西亚税务计算器 2026",
-    "description": "免费马来西亚个人所得税计算器。计算最新评估年度税务，包含所有 LHDN 减免项目。"
+    "description": "免费估算马来西亚 YA2026 居民个人所得税及 PCB。"
   },
   "nav": {
     "home": "首页",
@@ -9,6 +9,9 @@
     "about": "关于"
   },
   "calculator": {
+    "annualPcb": "全年已缴 PCB（EA 表）",
+    "estimateNote": "居民个税估算 · 申报前请核对 HASiL 规定。",
+    "assumptions": "按 12 个月、EPF 11%（最高 RM4,000）及 SOCSO/EIS RM350 估算。可在完整计算中输入实际金额。",
     "title": "个人所得税计算器",
     "subtitle": "计算您的马来西亚个人所得税",
     "yearOfAssessment": "评估年度",
@@ -82,7 +85,7 @@
     "items": [
       { "q": "月薪多少开始要交所得税？", "a": "扣除自动的 RM9,000 个人减免后，应税收入在 RM5,000 以内为 0%。实际上，若只用个人减免和 EPF，通常年收入大约超过 RM37,000–40,000 才开始要交税。用上方计算器算出你的准确数字。" },
       { "q": "报税截止日是几号？", "a": "就业收入（BE 表）：4月30日（纸本）或5月15日（电子报税）。营业收入（B 表，独资）：6月30日（纸本）或7月15日（电子报税）。公司须在财政年度结束后7个月内提交 C 表。" },
-      { "q": "有哪些主要的个人税减免（YA2025）？", "a": "个人 RM9,000（自动）、配偶 RM4,000、18岁以下子女每名 RM2,000、EPF 最高 RM4,000、人寿保险最高 RM3,000、生活方式最高 RM2,500、父母医疗最高 RM8,000 等，共 20 多项。完整计算器列出全部。" },
+      { "q": "有哪些主要的个人税减免（YA2026）？", "a": "个人 RM9,000（自动）、配偶 RM4,000、18岁以下子女每名 RM2,000、EPF 最高 RM4,000、人寿保险最高 RM3,000、生活方式最高 RM2,500、父母医疗最高 RM8,000 等，共 20 多项。完整计算器列出全部。" },
       { "q": "什么是 PCB / 每月预扣税？", "a": "PCB（Potongan Cukai Bulanan）是雇主每月从你薪资中预扣的所得税。年终时与实际税额对比——多退少补。" },
       { "q": "MYTax 计算器免费吗？", "a": "免费。个人所得税计算器完全免费、无需注册。部分高级工具和 AI 税务助手使用预付积分。" }
     ]
@@ -115,14 +118,22 @@
     "housing": "住房"
   },
   "reliefs": {
+    "learning_disability": "学习障碍评估与早期干预",
+    "tourism": "符合条件的马来西亚景点、文化艺术门票",
+    "support_equipment": "残障辅助设备",
+    "child_pre_u": "全日制大学预科子女",
+    "ev_charging26": "电动车充电、符合条件的堆肥机、厨余处理器与监控设备（共享上限）",
+    "childcare_fees26": "托儿所或幼儿园（≤6岁）、合资格看护中心（≤12岁）",
+    "life_insurance26": "人寿保险（含受抚养子女）或额外自愿 EPF",
+    "housing_loan_interest26": "合资格首住房利息，房价超过50万至75万仅填最高 RM5,000",
     "individual": "个人减免",
     "disabled_individual": "残疾人士（额外）",
     "spouse": "配偶减免",
     "disabled_spouse": "残疾配偶（额外）",
     "child_under_18": "子女（18岁以下）",
-    "child_18_plus_studying": "子女（18岁以上在学）",
+    "child_18_plus_studying": "18 岁以上符合条件的高等教育子女",
     "disabled_child": "残疾子女",
-    "disabled_child_studying": "残疾子女（在学）",
+    "disabled_child_studying": "符合条件的高等教育残障子女（总额，请勿重复申报残障子女）",
     "medical_serious_disease": "医疗 - 严重疾病",
     "medical_fertility": "医疗 - 生育治疗",
     "medical_examination": "体检",
@@ -311,6 +322,9 @@
     "salesVsServiceDesc": "销售税针对应税商品的制造商和进口商。服务税针对指定服务。2025年7月起新增：租赁 8%（门槛 RM100万）、建筑 6%（RM150万）、金融服务 8%（RM100万）、非公民私立医疗 6%（RM150万）、私立教育 6%（无门槛）。住宅租赁和住宅建筑不征税。"
   },
   "nav2": {
+    "start": "首页",
+    "tools": "工具",
+    "wallet": "积分",
     "personalTax": "个人税",
     "corporateTax": "企业税",
     "batchPcb": "批量 PCB",
@@ -336,7 +350,7 @@
     "switchToSignUp": "注册新账户",
     "switchToSignIn": "我已经有账户",
     "passwordHint": "至少使用 6 个字符。",
-    "accountCreated": "请先到邮箱确认账户，然后再登入。如果没有收到邮件，这个邮箱可能已经注册过；请直接尝试登入。5 个 starter credits 已经绑定到账户。",
+    "accountCreated": "请先到邮箱确认账户，然后再登入。如果没有收到邮件，这个邮箱可能已经注册过；请直接尝试登入。个人税与基础 PCB 估算永久免费。新账户可在 AI 和高级工具间共用 5 次免费体验，用完后按次扣积分。",
     "emailRegistered": "此邮件已经注册过，请直接登入。",
     "forgotPassword": "忘记密码？",
     "resetPasswordTitle": "重设密码",
@@ -353,22 +367,23 @@
   },
   "pricing": {
     "title": "收费",
-    "subtitle": "购买 credits，用于 AI 税务助手和高级企业工具。",
+    "subtitle": "购买积分，用于 AI 税务助手和高级企业工具。",
     "checkoutNotice": "购买积分即表示您理解 MYTax 的计算和 AI 回答仅供参考，不能替代专业税务建议。完整条款见免责声明。",
-    "buy": "购买 credits",
-    "freeNote": "个人所得税计算器保持免费。新账户会获得 5 个 starter credits。"
+    "buy": "购买积分",
+    "freeNote": "个人税与基础 PCB 估算永久免费。新账户可在 AI 和高级工具间共用 5 次免费体验，用完后按次扣积分。"
   },
   "billing": {
     "successTitle": "付款已收到",
-    "successDesc": "Stripe 确认付款后，credits 会自动加入账户，通常只需几秒钟。",
+    "successDesc": "Stripe 确认付款后，积分会自动加入账户，通常只需几秒钟。",
     "viewAccount": "查看账户",
     "tryAi": "使用 AI 助手"
   },
   "account": {
+    "trials": "剩余免费体验 {count} 次",
     "title": "账户",
-    "creditBalance": "Credit 余额",
+    "creditBalance": "积分余额",
     "recentActivity": "最近记录",
-    "noActivity": "暂无 credit 记录。",
+    "noActivity": "暂无积分记录。",
     "changePassword": "更改密码",
     "resetPasswordPrompt": "请输入新密码来完成账户密码重设。",
     "newPassword": "新密码",
@@ -379,22 +394,23 @@
     "passwordUpdateFailed": "无法更新密码，请再试一次。"
   },
   "paidGate": {
-    "checkingTitle": "正在检查 credits",
+    "checkingTitle": "正在检查积分",
     "checkingDesc": "请稍等。",
     "authTitle": "需要先登录",
-    "authDesc": "这个工具需要使用 credits。请先登录，才可以使用 MYTax 付费工具。",
-    "noCreditsTitle": "需要 credits",
-    "noCreditsDesc": "购买 credits 后才可以使用这个工具。个人所得税计算器继续免费。",
-    "buyCredits": "购买 credits",
+    "authDesc": "个人税与基础 PCB 估算永久免费。新账户可在 AI 和高级工具间共用 5 次免费体验，用完后按次扣积分。",
+    "noCreditsTitle": "需要积分",
+    "noCreditsDesc": "购买积分后才可以使用这个工具。个人所得税计算器继续免费。",
+    "buyCredits": "购买积分",
     "retry": "重新检查"
   },
   "creditUse": {
-    "unlockTitle": "需要 credits",
-    "useCredits": "使用 {credits} credits",
-    "processing": "正在扣除 credits...",
+    "tryOnce": "使用 1 次免费体验",
+    "unlockTitle": "解锁此工具",
+    "useCredits": "使用 {credits} 积分",
+    "processing": "正在扣除积分...",
     "authRequired": "请先登录，才能使用这个工具。",
-    "insufficientCredits": "Credit 不足，请先购买更多 credits。",
-    "failed": "无法扣除 credits，请再试一次。"
+    "insufficientCredits": "积分不足，请先购买更多积分。",
+    "failed": "无法扣除积分，请再试一次。"
   },
   "sourceNote": {
     "verified": "税率核实于 {date}",
@@ -802,7 +818,7 @@
     "send": "发送",
     "disclaimer": "回答仅供参考。请咨询 LHDN 或税务顾问获取正式建议。",
     "authRequired": "请先登录才能使用 MYTax AI。",
-    "insufficientCredits": "Credit 不足。请前往收费页面购买 credits。",
+    "insufficientCredits": "积分不足。请前往收费页面购买积分。",
     "serviceUnavailable": "MYTax AI 暂时不可用，请稍后再试。"
   },
   "common": {
@@ -872,7 +888,7 @@
     "s7Desc": "我们可能随时更新本免责声明。修改后继续使用即表示您接受更新版本。"
   },
   "jointAssessment": {
-    "metaTitle": "马来西亚合并 vs 分开评税计算器 2025",
+    "metaTitle": "马来西亚合并 vs 分开评税计算器 2026",
     "metaDescription": "比较马来西亚已婚夫妻的合并评税与分开评税。输入双方收入与减免,看看哪种方式缴税更少。",
     "h1": "合并 vs 分开评税计算器",
     "intro": "马来西亚已婚夫妻可选择分开评税(各自按收入评税)或合并评税(收入合并记一方名下,多享 RM4,000 配偶减免)。输入双方收入与减免,即可看出哪种缴税更少。此为估算,以 LHDN 官方为准。",
@@ -931,7 +947,7 @@
   },
   "soleProprietor": {
     "page": {
-      "metaTitle": "马来西亚独资经营所得税计算器 YA2025",
+      "metaTitle": "马来西亚独资经营所得税计算器 YA2026",
       "metaDescription": "估算马来西亚独资或合伙企业的所得税。营业利润在扣除个人减免后按个人居民税率计税,并附 Form B 报税截止日期。",
       "h1": "独资经营所得税计算器",
       "intro": "独资经营者与合伙人以个人身份就营业利润纳税,在扣除个人减免后按居民累进税率计税。输入净营业收入即可估算应缴税款,并与成立公司比较。仅供估算,请向 LHDN 核实。"

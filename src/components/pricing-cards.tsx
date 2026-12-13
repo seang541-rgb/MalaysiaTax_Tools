@@ -35,12 +35,12 @@ export function PricingCards({
                   {pack.name}
                 </h2>
                 <p className="mt-1 text-sm text-zinc-500">
-                  {pack.credits} credits
+                  {pack.credits} {locale === "zh" ? "积分" : locale === "ms" ? "kredit" : "credits"}
                 </p>
               </div>
               {recommended && (
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                  Best value
+                  {locale === "zh" ? "推荐" : locale === "ms" ? "Disyorkan" : "Recommended"}
                 </span>
               )}
             </div>
@@ -53,7 +53,7 @@ export function PricingCards({
                   className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
                   aria-hidden="true"
                 />
-                <span>{recommended ? "Credits stay visible before each paid tool." : "One-time credits for calculator workflows."}</span>
+                <span>{locale === "zh" ? "适用于 AI 和高级计算工具" : locale === "ms" ? "Untuk AI dan alat lanjutan" : recommended ? "Credits stay visible before each paid tool." : "One-time credits for calculator workflows."}</span>
               </div>
               {recommended && (
                 <div className="flex gap-2">
@@ -61,7 +61,7 @@ export function PricingCards({
                     className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
                     aria-hidden="true"
                   />
-                  <span>No subscription lock-in</span>
+                  <span>{locale === "zh" ? "无自动续费" : locale === "ms" ? "Tiada langganan" : "No subscription lock-in"}</span>
                 </div>
               )}
             </div>

@@ -38,6 +38,7 @@ export interface TaxCalculationInput {
   spouseHasIncome: boolean;
   zakatAmount: number;
   monthlyPcbPaid: number;
+  annualPcbPaid?: number;
 }
 
 export interface TaxCalculationResult {

@@ -9,15 +9,15 @@ export default function OGImage({ params }: { params: { locale: string } }) {
   const titles: Record<string, { main: string; sub: string }> = {
     en: {
       main: "Malaysia Tax Calculator",
-      sub: "Free personal income tax calculator for YA2025 with all LHDN reliefs",
+      sub: "Free personal income tax calculator for YA2026",
     },
     zh: {
       main: "马来西亚税务计算器",
-      sub: "免费个人所得税计算器 YA2025 · 含所有 LHDN 减免项目",
+      sub: "免费个人所得税计算器 YA2026",
     },
     ms: {
       main: "Kalkulator Cukai Malaysia",
-      sub: "Kalkulator cukai pendapatan peribadi percuma YA2025 dengan semua pelepasan LHDN",
+      sub: "Kalkulator cukai pendapatan peribadi percuma YA2026",
     },
   };
 

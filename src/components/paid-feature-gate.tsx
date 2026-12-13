@@ -36,7 +36,7 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
       }
 
       const data = await res.json();
-      return data.balance > 0 ? "ready" : "noCredits";
+      return data.trialsRemaining > 0 || data.balance > 0 ? "ready" : "noCredits";
     } catch {
       return "auth";
     }

@@ -34,8 +34,10 @@ export type TaxTopic =
 
 export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
   personal: {
-    verified: "2026-06",
+    verified: "2026-12",
     sources: [
+      { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN — Individual Income Tax Rates",
         url: "https://www.hasil.gov.my/en/individual/individual-life-cycle/how-to-declare-income/tax-rate/",
@@ -88,8 +90,10 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     ],
   },
   "sole-proprietor": {
-    verified: "2026-06",
+    verified: "2026-12",
     sources: [
+      { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN - Individual Income Tax Rates",
         url: "https://www.hasil.gov.my/en/individual/individual-life-cycle/how-to-declare-income/tax-rate/",
@@ -106,17 +110,16 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     ],
   },
   pcb: {
-    verified: "2026-06",
-    rulePeriod: "YA 2025",
+    verified: "2026-12",
+    rulePeriod: "YA 2026",
     sources: [
+      { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "HASiL - MTD/PCB Payment",
         url: "https://www.hasil.gov.my/en/employers/mtd-payment/",
       },
-      {
-        label: "HASiL - Computerized MTD/PCB Specification 2025",
-        url: "https://www.hasil.gov.my/media/mdahzjwi/spesifikasi-kaedah-pengiraan-berkomputer-pcb-2025.pdf",
-      },
+
     ],
   },
   "capital-allowance": {
@@ -136,10 +139,12 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     ],
   },
   "joint-assessment": {
-    verified: "2026-06",
+    verified: "2026-12",
     reviewedLabel: "comparisonRules",
-    rulePeriod: "YA 2025",
+    rulePeriod: "YA 2026",
     sources: [
+      { label: "PwC · YA2026", url: "https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income" },
+      { label: "PwC · Reliefs 2026", url: "https://taxsummaries.pwc.com/malaysia/individual/deductions" },
       {
         label: "LHDN - Individual Income Tax Rates",
         url: "https://www.hasil.gov.my/en/individual/individual-life-cycle/how-to-declare-income/tax-rate/",

@@ -111,7 +111,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("pcb_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("PCB monthly tax deduction (YA2025)");
+    expect(result.context).toContain("PCB monthly tax deduction (YA2026)");
     expect(result.context).toContain("Monthly gross salary: RM5,000");
     expect(result.context).toContain("Marital status: single");
     expect(result.context).toContain("Monthly PCB: RM108.25");
@@ -488,7 +488,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("sole_proprietor_tax_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("Sole proprietor tax (YA2025)");
+    expect(result.context).toContain("Sole proprietor tax (YA2026)");
     expect(result.context).toContain("Business revenue: RM200,000");
     expect(result.context).toContain("Adjusted business income: RM100,000");
     expect(result.context).toContain("Total reliefs: RM9,000");
@@ -578,7 +578,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("joint_assessment_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("Joint vs separate assessment (YA2025)");
+    expect(result.context).toContain("Joint vs separate assessment (YA2026)");
     expect(result.context).toContain("Spouse 1 annual income: RM100,000");
     expect(result.context).toContain("Spouse 2 annual income: RM20,000");
     expect(result.context).toContain("Separate assessment tax: RM7,690");
@@ -614,7 +614,7 @@ describe("agent tools", () => {
     expect(result.toolName).toBe("batch_pcb_calculator");
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
-    expect(result.context).toContain("Batch PCB payroll summary (YA2025)");
+    expect(result.context).toContain("Batch PCB payroll summary (YA2026)");
     expect(result.context).toContain("Employee count: 2");
     expect(result.context).toContain("Ali: monthly salary RM5,000, monthly PCB RM108.25, annual PCB RM1,299");
     expect(result.context).toContain("Siti: monthly salary RM8,000, monthly PCB RM381.96, annual PCB RM4,583.52");

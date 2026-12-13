@@ -83,10 +83,11 @@ function extractAssumptions(context: string): string[] {
       .filter(Boolean);
   }
 
-  return context.includes("YA2025") ? ["YA2025"] : [];
+  return context.includes("YA2026") ? ["YA2026"] : context.includes("YA2025") ? ["YA2025"] : [];
 }
 
 export async function POST(request: NextRequest) {
+  let chargeId = "";
   let chargedAiCredit = false;
   let chargedUserId: string | null = null;
   const aiCreditCost = BILLING_FEATURE_COSTS.ai_tax_question;
@@ -157,10 +158,11 @@ export async function POST(request: NextRequest) {
     const lastUserMsg = [...sanitizedMessages].reverse().find(
       (m: { role: string }) => m.role === "user"
     );
-    const userMessage = lastUserMsg?.content || "";
+    const userMessage = lastUserMsg?.content.trim() || "";
+    if (!userMessage) return Response.json({ error: "Missing question" }, { status: 400 });
 
     try {
-      await consumeCredits({
+      const charge = await consumeCredits({
         userId: user.id,
         feature: "ai_tax_question",
         amount: aiCreditCost,
@@ -170,6 +172,7 @@ export async function POST(request: NextRequest) {
           messageLength: userMessage.length,
         },
       });
+      chargeId = charge.chargeId;
       chargedAiCredit = true;
       chargedUserId = user.id;
     } catch (error) {
@@ -191,6 +194,14 @@ export async function POST(request: NextRequest) {
       retrieveContext,
     });
 
+    if (agentTurn.agentFailureAnswer || agentTurn.agentContext?.needsFollowUp) {
+      await refundCredits({
+        chargeId, userId: user.id, feature: "ai_tax_question", amount: aiCreditCost,
+        errorCode: agentTurn.agentFailureAnswer ? "AGENT_FAILED" : "CLARIFICATION",
+        metadata: {},
+      });
+      chargedAiCredit = false;
+    }
     if (agentTurn.agentFailureAnswer) {
       await logChatInteraction({
         userId: user.id,
@@ -256,7 +267,7 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      await refundCredits({
+      if (chargedAiCredit) await refundCredits({ chargeId,
         userId: user.id,
         feature: "ai_tax_question",
         amount: aiCreditCost,
@@ -333,7 +344,6 @@ export async function POST(request: NextRequest) {
               const payload = line.slice(5).trim();
               if (payload === "[DONE]") {
                 sawDone = true;
-                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
                 continue;
               }
               try {
@@ -350,14 +360,15 @@ export async function POST(request: NextRequest) {
               }
             }
           }
+          if (!sawDone || !fullAnswer.trim()) throw new Error("Incomplete AI response");
           controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         } catch (err) {
           streamFailed = true;
           streamFailure = err;
         } finally {
-          if (streamFailed && !sawDone) {
+          if (chargedAiCredit && (!sawDone || !fullAnswer.trim())) {
             await Promise.resolve(
-              refundCredits({
+              refundCredits({ chargeId,
                 userId: logUserId,
                 feature: chargedFeature,
                 amount: chargedAmount,
@@ -412,7 +423,7 @@ export async function POST(request: NextRequest) {
   } catch {
     if (chargedAiCredit && chargedUserId) {
       await Promise.resolve(
-        refundCredits({
+        refundCredits({ chargeId,
           userId: chargedUserId,
           feature: "ai_tax_question",
           amount: aiCreditCost,

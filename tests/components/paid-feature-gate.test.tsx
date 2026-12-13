@@ -111,6 +111,26 @@ describe("PaidFeatureGate", () => {
     expect(screen.queryByText("Paid tool")).not.toBeInTheDocument();
   });
 
+  it("renders paid content for new accounts with trials", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        json: async () => ({ balance: 0, trialsRemaining: 5 }),
+        ok: true,
+        status: 200,
+      }))
+    );
+
+    render(
+      <PaidFeatureGate>
+        <div>Paid tool</div>
+      </PaidFeatureGate>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Paid tool")).toBeInTheDocument();
+    });
+  });
   it("renders paid content for users with credits", async () => {
     vi.stubGlobal(
       "fetch",

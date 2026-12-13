@@ -1,3 +1,5 @@
+import { PaidFeatureGate } from "@/components/paid-feature-gate";
+import { GatedTool } from "@/components/gated-tool";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { JointVsSeparateForm } from "@/components/joint-vs-separate-form";
@@ -53,7 +55,9 @@ export default function JointVsSeparatePage() {
         <h1 className="text-3xl font-bold mb-2">{t("h1")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
-      <JointVsSeparateForm />
+      <PaidFeatureGate>
+        <GatedTool feature="joint_assessment"><JointVsSeparateForm /></GatedTool>
+      </PaidFeatureGate>
       <FaqSection title={t("faqTitle")} items={faqItems} />
     </div>
   );

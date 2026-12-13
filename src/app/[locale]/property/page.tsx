@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
@@ -42,7 +43,7 @@ export default function PropertyPage() {
       eyebrow="Property"
       title={t("title")}
       subtitle={t("hubIntro")}
-      creditLabel="1 credit"
+      creditLabel={String(BILLING_FEATURE_COSTS.property_calculation) + " credits"}
       resultTitle="Property workflow"
     >
       <div className="grid gap-4 sm:grid-cols-2">

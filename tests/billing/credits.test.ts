@@ -62,7 +62,7 @@ describe("billing credit helpers", () => {
   it("returns new balance when usage succeeds", async () => {
     const client = {
       rpc: vi.fn().mockResolvedValue({
-        data: [{ success: true, balance: 4, required: 1 }],
+        data: [{ success: true, balance: 4, required: 1, trials_remaining: 0, used_trial: false, charge_id: "receipt" }],
         error: null,
       }),
     };
@@ -74,7 +74,7 @@ describe("billing credit helpers", () => {
         amount: 1,
         requestSummary: {},
       })
-    ).resolves.toEqual({ balance: 4, required: 1 });
+    ).resolves.toEqual({ balance: 4, required: 1, trialsRemaining: 0, usedTrial: false, chargeId: "receipt" });
   });
 
   it("refunds credits through RPC", async () => {
@@ -87,6 +87,7 @@ describe("billing credit helpers", () => {
         userId: "user-1",
         feature: "ai_tax_question",
         amount: 1,
+        chargeId: "receipt",
         errorCode: "PROVIDER_FAILED_REFUNDED",
         metadata: { reason: "provider" },
       })

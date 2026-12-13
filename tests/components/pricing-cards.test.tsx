@@ -26,7 +26,7 @@ describe("PricingCards", () => {
       />,
     );
 
-    expect(screen.getByText("Best value")).toBeInTheDocument();
+    expect(screen.getByText("Recommended")).toBeInTheDocument();
     expect(screen.getByText("No subscription lock-in")).toBeInTheDocument();
     expect(screen.getByText("Credits stay visible before each paid tool.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Buy credits pro" })).toBeInTheDocument();

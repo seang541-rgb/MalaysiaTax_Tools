@@ -14,7 +14,7 @@ import {
   type SpouseTaxProfile,
 } from "@/engine/joint-assessment";
 
-const YEAR = 2025;
+const YEAR = 2026;
 
 function emptyIncome(): IncomeInput {
   return {

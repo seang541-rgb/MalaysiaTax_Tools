@@ -21,6 +21,8 @@ interface TaxResultProps {
 
 function encodeShareData(input: TaxCalculationInput): string {
   const data = {
+    y: input.yearOfAssessment,
+    a: input.annualPcbPaid,
     i: input.income,
     r: input.reliefs,
     m: input.maritalStatus,
@@ -38,7 +40,7 @@ export function TaxResult({ result, input }: TaxResultProps) {
   function handleShare() {
     if (!input) return;
     const hash = encodeShareData(input);
-    const url = `${window.location.origin}${window.location.pathname}?d=${hash}`;
+    const url = `${window.location.origin}${window.location.pathname}?d=${encodeURIComponent(hash)}`;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

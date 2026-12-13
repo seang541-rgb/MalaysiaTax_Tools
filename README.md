@@ -145,7 +145,7 @@ Run the SQL files in Supabase SQL Editor according to the features you need:
 
 ```text
 supabase/billing-credits.sql
-supabase/signup-bonus-credits.sql
+supabase/plan-b.sql
 supabase/ai-chat-logs.sql
 supabase/rag-knowledge-base.sql
 supabase/rate-limits.sql

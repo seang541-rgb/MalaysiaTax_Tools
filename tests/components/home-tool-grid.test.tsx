@@ -23,7 +23,7 @@ describe("HomeToolGrid", () => {
   it("renders professional tool links with real accessible destinations", () => {
     render(<HomeToolGrid />);
 
-    expect(screen.getByRole("link", { name: /Personal Tax/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Personal Tax/i })).toHaveAttribute("href", "/#estimate");
     expect(screen.getByRole("link", { name: /Corporate Tax/i })).toHaveAttribute("href", "/corporate");
     expect(
       screen
@@ -33,14 +33,12 @@ describe("HomeToolGrid", () => {
     expect(screen.getByRole("link", { name: /Pricing/i })).toHaveAttribute("href", "/pricing");
   });
 
-  it("uses the v2 task-first workspace structure across the home page", () => {
+  it("quotes post-trial prices and never invents a balance", () => {
     render(<HomeToolGrid locale="zh" />);
-
-    expect(screen.getByText("建议第一步")).toBeInTheDocument();
-    expect(screen.getByText("告诉 MYTax 你想处理什么")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "常用流程" })).toBeInTheDocument();
-    expect(screen.getByText("你的工作区")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /询问 AI 税务助手/i })).toHaveAttribute("href", "/ai-tax");
-    expect(screen.queryByRole("heading", { name: "Common workflows" })).not.toBeInTheDocument();
+    expect(screen.getByText(/共用 5 次/)).toBeInTheDocument();
+    expect(screen.queryByText(/9,979/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", {name:/批量 PCB/})).toHaveTextContent("5 积分");
+    expect(screen.getByRole("link", {name:/夫妻/})).toHaveTextContent("2 积分");
+    expect(screen.getByRole("link", {name:/基础 PCB/})).toHaveTextContent("免费");
   });
 });

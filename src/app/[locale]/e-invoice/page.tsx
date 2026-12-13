@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { EInvoiceChecker } from "@/components/e-invoice-checker";
@@ -29,7 +30,7 @@ export default function EInvoicePage() {
       eyebrow="e-Invoice"
       title={t("title")}
       subtitle={t("subtitle")}
-      creditLabel="1 credit"
+      creditLabel={String(BILLING_FEATURE_COSTS.einvoice_check) + " credits"}
       resultTitle="Compliance preview"
     >
       <PaidFeatureGate>

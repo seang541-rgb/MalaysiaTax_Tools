@@ -72,10 +72,10 @@ export function Header() {
   ];
 
   const mobileActions: NavItem[] = [
-    { href: "/", label: "Home", icon: Home, match: ["/"] },
+    { href: "/", label: t("start"), icon: Home, match: ["/"] },
     { href: "/ai-tax", label: "AI", icon: BotMessageSquare },
-    { href: "/corporate", label: "Tools", icon: Calculator },
-    { href: "/pricing", label: "Credits", icon: CreditCard },
+    { href: "/#tools", label: t("tools"), icon: Calculator },
+    { href: "/pricing", label: t("wallet"), icon: CreditCard },
   ];
 
   return (
@@ -165,7 +165,7 @@ export function Header() {
         {mobileOpen ? (
           <nav
             aria-label="Mobile menu"
-            className="absolute left-0 right-0 z-50 border-t border-border bg-card p-4 shadow-lg"
+            className="absolute max-h-[75dvh] overflow-y-auto left-0 right-0 z-50 border-t border-border bg-card p-4 shadow-lg"
           >
             <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3">
               <LocaleSwitcher />

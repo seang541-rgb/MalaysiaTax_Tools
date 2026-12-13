@@ -573,7 +573,7 @@ function buildPcbContext(message: string): AgentContextResult {
     maritalStatus === "married" ? inferSpouseHasIncome(message) : true;
   const numberOfChildren = inferNumberOfChildren(message);
   const result = estimateMonthlyPcb({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     monthlyGrossSalary,
     maritalStatus,
     spouseHasIncome,
@@ -583,7 +583,7 @@ function buildPcbContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "pcb_calculator",
-    context: exactContext("PCB monthly tax deduction (YA2025)", [
+    context: exactContext("PCB monthly tax deduction (YA2026)", [
       `Monthly gross salary: ${formatRM(monthlyGrossSalary)}.`,
       `Marital status: ${maritalStatus}.`,
       `Spouse has income: ${spouseHasIncome ? "yes" : "no"}.`,
@@ -651,7 +651,7 @@ function buildJointAssessmentContext(message: string): AgentContextResult {
     { reliefId: "individual", amount: 9_000 },
   ];
   const result = compareJointVsSeparate({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     spouse1: {
       income: annualEmploymentIncome(spouse1Income),
       reliefs: basicReliefs,
@@ -669,7 +669,7 @@ function buildJointAssessmentContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "joint_assessment_calculator",
-    context: exactContext("Joint vs separate assessment (YA2025)", [
+    context: exactContext("Joint vs separate assessment (YA2026)", [
       `Spouse 1 annual income: ${formatRM(spouse1Income)}.`,
       `Spouse 2 annual income: ${formatRM(spouse2Income)}.`,
       "Assumptions: Malaysian tax resident spouses, employment income only, individual relief RM9,000 each, no zakat, no PCB offsets.",
@@ -729,7 +729,7 @@ function buildBatchPcbContext(message: string): AgentContextResult {
     };
   }
 
-  const result = calculateBatchPcb(2025, employees);
+  const result = calculateBatchPcb(2026, employees);
   const employeeLines = result.employees.map(
     ({ employee, monthlyPcb, annualPcb, annualTax }) =>
       `${employee.name}: monthly salary ${formatRM(employee.monthlyGrossSalary)}, monthly PCB ${formatRM(monthlyPcb)}, annual PCB ${formatRM(annualPcb)}, annual tax ${formatRM(annualTax)}.`
@@ -738,7 +738,7 @@ function buildBatchPcbContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "batch_pcb_calculator",
-    context: exactContext("Batch PCB payroll summary (YA2025)", [
+    context: exactContext("Batch PCB payroll summary (YA2026)", [
       `Employee count: ${result.employees.length}.`,
       ...employeeLines,
       `Total monthly PCB: ${formatRM(result.totalMonthlyPcb)}.`,
@@ -1108,7 +1108,7 @@ function buildSoleProprietorContext(message: string): AgentContextResult {
 
   const maritalStatus = inferMaritalStatus(message);
   const result = calculateSoleProprietorTax({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     businessRevenue,
     businessExpenses: extractBusinessExpenses(message),
     capitalAllowance: extractCapitalAllowanceAmount(message),
@@ -1123,7 +1123,7 @@ function buildSoleProprietorContext(message: string): AgentContextResult {
   return {
     ...emptyResult,
     toolName: "sole_proprietor_tax_calculator",
-    context: exactContext("Sole proprietor tax (YA2025)", [
+    context: exactContext("Sole proprietor tax (YA2026)", [
       `Business revenue: ${formatRM(businessRevenue)}.`,
       `Business expenses: ${formatRM(extractBusinessExpenses(message))}.`,
       `Capital allowance: ${formatRM(extractCapitalAllowanceAmount(message))}.`,
@@ -1453,7 +1453,7 @@ function buildPersonalTaxContext(message: string): AgentContextResult {
   }
 
   const result = calculatePersonalTax({
-    yearOfAssessment: 2025,
+    yearOfAssessment: 2026,
     income: {
       employment: annualIncome,
       commission: 0,
@@ -1479,7 +1479,7 @@ function buildPersonalTaxContext(message: string): AgentContextResult {
 
   const lines = [
     "--- PRE-CALCULATED TAX RESULT (use these EXACT numbers) ---",
-    `Assumptions: YA2025, Malaysian tax resident individual, ${income.isMonthly ? "monthly employment income" : "annual employment income"}, basic reliefs only.`,
+    `Assumptions: YA2026, Malaysian tax resident individual, ${income.isMonthly ? "monthly employment income" : "annual employment income"}, basic reliefs only.`,
     `User's income: ${incomeLabel}`,
     `Gross income: ${formatRM(result.grossIncome)}`,
     income.isMonthly
@@ -1587,7 +1587,14 @@ export const agentToolRegistry: Record<
 export function buildDeterministicAgentContext(
   message: string
 ): AgentContextResult {
+  const year = message.match(/(?:YA|TT|课税年|估税年)\s*(20\d{2})/i)?.[1];
   const toolName = detectAgentToolIntent(message);
+  if (toolName && /personal|pcb|joint|sole/.test(toolName)) {
+    if (year && year !== "2026") {
+      return { ...emptyResult, context: "Automatic calculations are for YA2026 only. Ask the user to select the correct year in the calculator. Do not estimate another year." };
+    }
+    message = message.replace(/(?:YA|TT|课税年|估税年)\s*2026/ig, "");
+  }
 
   return toolName
     ? withCalculatorLink(agentToolRegistry[toolName].buildContext(message))

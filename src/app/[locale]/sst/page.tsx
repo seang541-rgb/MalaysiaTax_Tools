@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { PaidFeatureGate } from "@/components/paid-feature-gate";
@@ -26,7 +27,7 @@ export default function SstPage() {
       eyebrow="SST & WHT"
       title={t("title")}
       subtitle={t("subtitle")}
-      creditLabel="1 credit"
+      creditLabel={String(BILLING_FEATURE_COSTS.sst_calculation) + " credits"}
       resultTitle="SST estimate"
     >
       <PaidFeatureGate>

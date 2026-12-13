@@ -16,7 +16,7 @@ export function AiTaxWorkspace({
   contextApplyLabel = "Apply context",
   contextFields = [
     ["Taxpayer type", "Sdn Bhd / Individual"],
-    ["Year of assessment", "YA 2025"],
+    ["Year of assessment", "YA 2026"],
     ["Income / revenue", "RM 0.00"],
     ["Reliefs or deductions", "Add item"],
     ["Documents", "Upload / paste"],

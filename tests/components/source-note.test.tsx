@@ -87,7 +87,7 @@ describe("SourceNote", () => {
     render(<SourceNote topic="joint-assessment" />);
 
     expect(screen.getByText(/Comparison rules reviewed/i)).toBeInTheDocument();
-    expect(screen.getByText(/Applies to YA 2025/i)).toBeInTheDocument();
+    expect(screen.getByText(/Applies to YA 2026/i)).toBeInTheDocument();
   });
 
   it("exposes official PCB source metadata for batch PCB tools", () => {
@@ -128,9 +128,9 @@ describe("SourceNote", () => {
     expect(
       screen.getByText(/Peraturan perbandingan disemak/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/Berlaku untuk YA 2025/i)).toBeInTheDocument();
+    expect(screen.getByText(/Berlaku untuk YA 2026/i)).toBeInTheDocument();
     expect(screen.getByText(/Sumber/)).toBeInTheDocument();
     expect(screen.queryByText(/Comparison rules reviewed/)).toBeNull();
-    expect(screen.queryByText(/Applies to YA 2025/)).toBeNull();
+    expect(screen.queryByText(/Applies to YA 2026/)).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { BatchPcbForm } from "@/components/batch-pcb-form";
@@ -26,7 +27,7 @@ export default function BatchPcbPage() {
       eyebrow="Employer / PCB"
       title={t("title")}
       subtitle={t("subtitle")}
-      creditLabel="Free"
+      creditLabel={String(BILLING_FEATURE_COSTS.batch_pcb_run) + " credits"}
       resultTitle="Batch PCB preview"
     >
       <PaidFeatureGate>

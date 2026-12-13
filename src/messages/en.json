@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Malaysia Tax Calculator 2026",
-    "description": "Free Malaysia personal income tax calculator. Calculate your tax for the latest year of assessment with all LHDN reliefs and deductions."
+    "description": "Free Malaysian resident tax and PCB estimate for YA2026."
   },
   "nav": {
     "home": "Home",
@@ -9,6 +9,9 @@
     "about": "About"
   },
   "calculator": {
+    "annualPcb": "Annual PCB paid (EA form)",
+    "estimateNote": "Resident estimate · check with HASiL before filing.",
+    "assumptions": "Assumes 12 months, 11% EPF up to RM4,000 and RM350 SOCSO/EIS. Use full mode for actual amounts.",
     "title": "Personal Income Tax Calculator",
     "subtitle": "Calculate your Malaysia personal income tax",
     "yearOfAssessment": "Year of Assessment",
@@ -82,7 +85,7 @@
     "items": [
       { "q": "How much salary before I start paying income tax in Malaysia?", "a": "After the automatic RM9,000 personal relief, a resident individual with chargeable income up to RM5,000 pays 0%. In practice, with only the personal relief and EPF, you typically start owing tax once your annual income is roughly above RM37,000–40,000. Use the calculator above for your exact figure." },
       { "q": "When is the income tax filing deadline?", "a": "For employment income (Form BE): 30 April (paper) or 15 May (e-Filing). For business income (Form B, sole proprietors): 30 June (paper) or 15 July (e-Filing). Companies file Form C within 7 months of their financial year-end." },
-      { "q": "What are the main personal tax reliefs for YA2025?", "a": "Individual RM9,000 (automatic), spouse RM4,000, child under 18 RM2,000 each, EPF up to RM4,000, life insurance up to RM3,000, lifestyle up to RM2,500, parents' medical up to RM8,000, and more — over 20 reliefs in total. The full calculator lists them all." },
+      { "q": "What are the main personal tax reliefs for YA2026?", "a": "Individual RM9,000 (automatic), spouse RM4,000, child under 18 RM2,000 each, EPF up to RM4,000, life insurance up to RM3,000, lifestyle up to RM2,500, parents' medical up to RM8,000, and more — over 20 reliefs in total. The full calculator lists them all." },
       { "q": "What is PCB / MTD?", "a": "PCB (Potongan Cukai Bulanan / Monthly Tax Deduction) is the advance income tax your employer deducts from your salary each month. At year-end it is compared with your actual tax — you either get a refund or pay the difference." },
       { "q": "Is the MYTax calculator free?", "a": "Yes. The personal income tax calculator is completely free and needs no sign-up. Some advanced tools and the AI tax assistant use prepaid credits." }
     ]
@@ -115,14 +118,22 @@
     "housing": "Housing"
   },
   "reliefs": {
+    "learning_disability": "Eligible learning disability assessment & intervention",
+    "tourism": "Eligible Malaysian attraction, arts & culture admission",
+    "support_equipment": "Disability support equipment",
+    "child_pre_u": "Child in full-time pre-university education",
+    "ev_charging26": "EV charging, eligible composters, food waste grinders & CCTV (shared cap)",
+    "childcare_fees26": "Eligible nursery or kindergarten (≤6), care centre (≤12)",
+    "life_insurance26": "Life insurance incl. eligible dependent child / voluntary EPF",
+    "housing_loan_interest26": "Eligible first home interest · enter up to RM5,000 if price > RM500k to RM750k",
     "individual": "Individual Relief",
     "disabled_individual": "Disabled Individual (Additional)",
     "spouse": "Spouse Relief",
     "disabled_spouse": "Disabled Spouse (Additional)",
     "child_under_18": "Child (Under 18)",
-    "child_18_plus_studying": "Child (18+ in full-time education)",
+    "child_18_plus_studying": "Child aged 18+ in qualifying higher education",
     "disabled_child": "Disabled Child",
-    "disabled_child_studying": "Disabled Child (Studying)",
+    "disabled_child_studying": "Disabled child in qualifying higher education (total per child, do not also claim disability for this child)",
     "medical_serious_disease": "Medical - Serious Disease",
     "medical_fertility": "Medical - Fertility Treatment",
     "medical_examination": "Medical Examination",
@@ -311,6 +322,9 @@
     "salesVsServiceDesc": "Sales Tax is imposed on manufacturers of taxable goods and on importers. Service Tax is charged on prescribed services. Since 1 July 2025: rental/leasing 8% (RM1M threshold), construction 6% (RM1.5M), financial services 8% (RM1M), private healthcare for non-citizens 6% (RM1.5M), and private education 6% (no threshold). Residential rental and residential construction remain non-taxable."
   },
   "nav2": {
+    "start": "Home",
+    "tools": "Tools",
+    "wallet": "Credits",
     "personalTax": "Personal Tax",
     "corporateTax": "Corporate Tax",
     "batchPcb": "Batch PCB",
@@ -336,7 +350,7 @@
     "switchToSignUp": "Create an account",
     "switchToSignIn": "I already have an account",
     "passwordHint": "Use at least 6 characters.",
-    "accountCreated": "Check your email to confirm your account, then sign in. If no email arrives, this address may already have an account; try signing in. Your 5 starter credits are attached to the account.",
+    "accountCreated": "Check your email to confirm your account, then sign in. If no email arrives, this address may already have an account; try signing in. Personal tax and basic PCB estimates are free. New accounts share 5 free uses across AI and advanced tools. Credits apply afterwards.",
     "emailRegistered": "This email is already registered. Please sign in instead.",
     "forgotPassword": "Forgot password?",
     "resetPasswordTitle": "Reset password",
@@ -356,7 +370,7 @@
     "subtitle": "Buy credits for AI tax help and advanced business tools.",
     "checkoutNotice": "By purchasing credits, you acknowledge that MYTax calculations and AI responses are for reference only and are not a substitute for professional tax advice. See the full disclaimer.",
     "buy": "Buy credits",
-    "freeNote": "The personal income tax calculator remains free. New accounts receive 5 starter credits."
+    "freeNote": "Personal tax and basic PCB estimates are free. New accounts share 5 free uses across AI and advanced tools. Credits apply afterwards."
   },
   "billing": {
     "successTitle": "Payment received",
@@ -365,6 +379,7 @@
     "tryAi": "Try AI Tax"
   },
   "account": {
+    "trials": "Free uses left: {count}",
     "title": "Account",
     "creditBalance": "Credit balance",
     "recentActivity": "Recent activity",
@@ -382,14 +397,15 @@
     "checkingTitle": "Checking credits",
     "checkingDesc": "Please wait a moment.",
     "authTitle": "Sign in required",
-    "authDesc": "This tool uses credits. Sign in before using paid MYTax tools.",
+    "authDesc": "Personal tax and basic PCB estimates are free. New accounts share 5 free uses across AI and advanced tools. Credits apply afterwards.",
     "noCreditsTitle": "Credits required",
     "noCreditsDesc": "This tool is available after you buy credits. The personal tax calculator remains free.",
     "buyCredits": "Buy credits",
     "retry": "Check again"
   },
   "creditUse": {
-    "unlockTitle": "Credits required",
+    "tryOnce": "Use 1 free trial",
+    "unlockTitle": "Unlock this tool",
     "useCredits": "Use {credits} credits",
     "processing": "Deducting credits...",
     "authRequired": "Please sign in before using this tool.",
@@ -872,7 +888,7 @@
     "s7Desc": "We may update this Disclaimer at any time. Continued use after changes means you accept the updated version."
   },
   "jointAssessment": {
-    "metaTitle": "Joint vs Separate Assessment Calculator Malaysia (2025)",
+    "metaTitle": "Joint vs Separate Assessment Calculator Malaysia (2026)",
     "metaDescription": "Compare joint and separate tax assessment for married couples in Malaysia. Enter each spouse's income and reliefs to see which method pays less tax.",
     "h1": "Joint vs Separate Assessment Calculator",
     "intro": "Married couples in Malaysia can be assessed separately (each on their own income) or jointly (combined under one spouse, with an extra RM4,000 spouse relief). Enter each spouse's income and reliefs to see which method results in less tax. This is an estimate — confirm with LHDN.",
@@ -931,7 +947,7 @@
   },
   "soleProprietor": {
     "page": {
-      "metaTitle": "Sole Proprietor Tax Calculator Malaysia (YA2025)",
+      "metaTitle": "Sole Proprietor Tax Calculator Malaysia (YA2026)",
       "metaDescription": "Estimate income tax for a Malaysian sole proprietor or partnership. Business profit is taxed at individual resident rates after reliefs — with Form B filing deadlines.",
       "h1": "Sole Proprietor Tax Calculator",
       "intro": "Sole proprietors and partners are taxed as individuals on their business profit, at resident progressive rates after personal reliefs. Enter your net business income to estimate the tax payable and compare it with incorporating. Estimate only; confirm with LHDN."

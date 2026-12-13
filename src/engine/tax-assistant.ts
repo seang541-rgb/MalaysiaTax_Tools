@@ -77,7 +77,7 @@ export function getTaxAssistantResponse(
     const monthly = salary <= 20000 ? salary : salary / 12;
 
     const result = calculatePersonalTax({
-      yearOfAssessment: 2025,
+      yearOfAssessment: 2026,
       income: { employment: annual, commission: 0, rental: 0, interest: 0, dividend: 0, other: 0 },
       reliefs: [
         { reliefId: "individual", amount: 9000 },
@@ -93,7 +93,7 @@ export function getTaxAssistantResponse(
     const fmt = (n: number) => `RM ${n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
     if (locale === "zh") {
-      return `月薪 ${fmt(monthly)} 的税务估算（YA2025，单身）：\n\n` +
+      return `月薪 ${fmt(monthly)} 的税务估算（YA2026，单身）：\n\n` +
         `- 年收入: ${fmt(annual)}\n` +
         `- 总减免: ${fmt(result.totalReliefs)}\n` +
         `- 应税收入: ${fmt(result.chargeableIncome)}\n` +
@@ -102,7 +102,7 @@ export function getTaxAssistantResponse(
         `💡 这是基本估算（个人减免 + EPF + SOCSO）。实际税额可能因其他减免项而更低。\n\n` +
         `前往 [个人税计算器](/) 进行完整计算。`;
     }
-    return `Tax estimate for ${fmt(monthly)}/month salary (YA2025, single):\n\n` +
+    return `Tax estimate for ${fmt(monthly)}/month salary (YA2026, single):\n\n` +
       `- Annual income: ${fmt(annual)}\n` +
       `- Total reliefs: ${fmt(result.totalReliefs)}\n` +
       `- Chargeable income: ${fmt(result.chargeableIncome)}\n` +
@@ -236,7 +236,7 @@ export function getTaxAssistantResponse(
   // Tax reliefs
   if (patterns.relief.test(msg)) {
     if (locale === "zh") {
-      return "马来西亚个人税务减免（YA2025 重点项目）：\n\n" +
+      return "马来西亚个人税务减免（YA2026 重点项目）：\n\n" +
         "- 个人减免: RM9,000（自动）\n" +
         "- 配偶减免: RM4,000\n" +
         "- 子女（18岁以下）: RM2,000/位\n" +
@@ -248,7 +248,7 @@ export function getTaxAssistantResponse(
         "- 父母医疗: 最高 RM8,000\n\n" +
         "共 29 项减免。前往 [个人税计算器](/) 查看完整列表。";
     }
-    return "Malaysia Personal Tax Reliefs (YA2025 highlights):\n\n" +
+    return "Malaysia Personal Tax Reliefs (YA2026 highlights):\n\n" +
       "- Individual: RM9,000 (automatic)\n" +
       "- Spouse: RM4,000\n" +
       "- Child (under 18): RM2,000 each\n" +

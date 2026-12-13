@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/header";
 
 const navLabels: Record<string, string> = {
+  start: "Home", tools: "Tools", wallet: "Credits",
   personalTax: "Personal Tax",
   corporateTax: "Corporate Tax",
   batchPcb: "Employer / PCB",
@@ -81,7 +82,7 @@ describe("Header", () => {
     expect(screen.getByRole("navigation", { name: "Mobile workflow" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "AI" })).toHaveAttribute("href", "/ai-tax");
-    expect(screen.getByRole("link", { name: "Tools" })).toHaveAttribute("href", "/corporate");
+    expect(screen.getByRole("link", { name: "Tools" })).toHaveAttribute("href", "/#tools");
     expect(
       screen
         .getAllByRole("link", { name: "Credits" })

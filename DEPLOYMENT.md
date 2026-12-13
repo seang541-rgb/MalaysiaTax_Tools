@@ -173,7 +173,7 @@ If the embedding model or its dimension changes, rerun Step 4.
 ## Billing and Credits
 
 MYTax paid features use Stripe Checkout and Supabase credits. Run
-`supabase/billing-credits.sql` in the Supabase SQL Editor before enabling billing
+`supabase/billing-credits.sql` then `supabase/plan-b.sql` in the Supabase SQL Editor before enabling billing
 routes.
 
 Required env vars are listed in Step 2.
@@ -198,3 +198,30 @@ and Stripe keys, writes `.env.local`, can create the three one-time Stripe price
 the key you provide, and can register the `checkout.session.completed` webhook endpoint
 automatically. Do not run it against production unless you intentionally want to create
 or rotate live billing resources.
+
+## YA 2026 and trial rollout
+
+Use a separate Supabase test project first. On an existing billing installation, apply
+only `supabase/plan-b.sql` before switching the app. On a new database, apply
+`supabase/billing-credits.sql` and then `supabase/plan-b.sql`. The latter replaces
+the signup trigger function. Do not rerun the legacy signup bonus script or the base
+schema afterwards. Pause signups during the cutover to avoid mixed entitlements.
+The new app requires the new RPCs. Run `supabase/plan-b.test.sql` on an isolated
+test database. Never use production users to run these assertions.
+
+Existing accounts keep their original credits and start with zero new trials.
+A new account receives five shared trials once, with paid credits consumed only
+afterwards. A run means a calculation, a tool unlock for the current page, or
+an AI reply. Deterministic clarification requests and failed AI streams reverse
+their receipt. Check a new signup, two simultaneous uses of the final trial,
+a Stripe test checkout, webhook replay and an interrupted AI response before live use.
+If reverting, pause signups and paid actions first and reconcile trial activity.
+The legacy app cannot read the separate trial counter.
+
+YA 2026 figures are resident estimates. Review against current HASiL guidance
+before promotion, including PCB specifications, eligibility, joint reliefs and
+filing deadlines. The monthly figure is an annualized estimate, not certified payroll.
+The 2026 rate bands and relief limits were checked against PwC Malaysia's
+[resident rates](https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income)
+and [deductions](https://taxsummaries.pwc.com/malaysia/individual/deductions)
+reviewed 16 June 2026. Corporate, property and indirect taxes are separate scopes.

@@ -27,7 +27,18 @@ interface RpcClient {
   }>;
 }
 
+interface Charge {
+  balance: number;
+  required: number;
+  trialsRemaining: number;
+  usedTrial: boolean;
+  chargeId: string;
+}
+
 interface ConsumeCreditsRow {
+  trials_remaining: number;
+  used_trial: boolean;
+  charge_id: string;
   success: boolean;
   balance: number;
   required: number;
@@ -66,6 +77,14 @@ export async function getBalanceWithClient(
 
   if (error) throw new Error(error.message);
   return data?.balance ?? 0;
+}
+
+export async function getWallet(userId: string) {
+  const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
+  const { data, error } = await createSupabaseAdminClient().from("credit_balances")
+    .select("balance,trials_remaining").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return { balance: data?.balance ?? 0, trialsRemaining: data?.trials_remaining ?? 0 };
 }
 
 export async function getBalance(userId: string): Promise<number> {
@@ -118,14 +137,15 @@ export async function consumeCreditsWithClient(
     userId: string;
     feature: BillingFeature;
     amount: number;
+    trialOnly?: boolean;
     requestSummary: Record<string, unknown>;
   }
-): Promise<{ balance: number; required: number }> {
-  const { data, error } = await client.rpc("consume_credits", {
+): Promise<Charge> {
+  const { data, error } = await client.rpc("use_feature", {
     p_user_id: input.userId,
     p_feature: input.feature,
+    p_trial_only: input.trialOnly ?? false,
     p_amount: input.amount,
-    p_request_summary: input.requestSummary,
   });
 
   if (error) throw new Error(error.message);
@@ -143,6 +163,9 @@ export async function consumeCreditsWithClient(
   }
 
   return {
+    trialsRemaining: row.trials_remaining,
+    usedTrial: row.used_trial,
+    chargeId: row.charge_id,
     balance: Number(row.balance),
     required: Number(row.required),
   };
@@ -152,8 +175,9 @@ export async function consumeCredits(input: {
   userId: string;
   feature: BillingFeature;
   amount: number;
+  trialOnly?: boolean;
   requestSummary: Record<string, unknown>;
-}): Promise<{ balance: number; required: number }> {
+}): Promise<Charge> {
   const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
   return consumeCreditsWithClient(
     createSupabaseAdminClient() as unknown as RpcClient,
@@ -167,16 +191,15 @@ export async function refundCreditsWithClient(
     userId: string;
     feature: BillingFeature;
     amount: number;
+    chargeId: string;
     errorCode: string;
     metadata: Record<string, unknown>;
   }
 ): Promise<number> {
-  const { data, error } = await client.rpc("refund_credits", {
+  const { data, error } = await client.rpc("reverse_feature", {
     p_user_id: input.userId,
-    p_feature: input.feature,
-    p_amount: input.amount,
+    p_charge_id: input.chargeId,
     p_error_code: input.errorCode,
-    p_metadata: input.metadata,
   });
 
   if (error) throw new Error(error.message);
@@ -187,6 +210,7 @@ export async function refundCredits(input: {
   userId: string;
   feature: BillingFeature;
   amount: number;
+  chargeId: string;
   errorCode: string;
   metadata: Record<string, unknown>;
 }): Promise<number> {

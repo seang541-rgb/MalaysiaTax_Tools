@@ -19,7 +19,7 @@ import { ReliefSelector } from "./relief-selector";
 import { TaxResult } from "./tax-result";
 import { TaxExplanation } from "./tax-explanation";
 
-const YEAR_OF_ASSESSMENT = 2025;
+
 
 function emptyIncome(): IncomeInput {
   return {
@@ -34,6 +34,8 @@ function emptyIncome(): IncomeInput {
 
 export function IncomeForm() {
   const t = useTranslations("calculator");
+  const [year, setYear] = useState(2026);
+  const [annual, setAnnual] = useState(true);
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<"simple" | "advanced">("simple");
   const [shareLoaded, setShareLoaded] = useState(false);
@@ -65,12 +67,15 @@ export function IncomeForm() {
     try {
       const data = JSON.parse(atob(d));
       queueMicrotask(() => {
+        if (data.y !== undefined && ![2025, 2026].includes(data.y)) return;
+        setYear(data.y ?? 2025);
+        setAnnual(data.a !== undefined);
         if (data.i) setIncome(data.i);
         if (data.r) setReliefClaims(data.r);
         if (data.m) setMaritalStatus(data.m);
         if (data.s !== undefined) setSpouseHasIncome(data.s);
         if (data.z) setZakatAmount(data.z);
-        if (data.p) setMonthlyPcb(data.p);
+        setMonthlyPcb(data.a ?? data.p ?? 0);
         setMode("advanced");
         setShareLoaded(true);
       });
@@ -79,7 +84,7 @@ export function IncomeForm() {
     }
   }, [searchParams, shareLoaded]);
 
-  const simpleResult = useMemo(() => {
+  const simpleInput = useMemo(() => {
     if (monthlySalary <= 0) return null;
     const annualIncome = monthlySalary * 12;
     const reliefs: ReliefClaim[] = [
@@ -94,7 +99,7 @@ export function IncomeForm() {
       reliefs.push({ reliefId: "child_under_18", amount: 2000 });
     }
     const input: TaxCalculationInput = {
-      yearOfAssessment: YEAR_OF_ASSESSMENT,
+      yearOfAssessment: year,
       income: { employment: annualIncome, commission: 0, rental: 0, interest: 0, dividend: 0, other: 0 },
       reliefs,
       maritalStatus: simpleMarital,
@@ -102,26 +107,28 @@ export function IncomeForm() {
       zakatAmount: 0,
       monthlyPcbPaid: 0,
     };
-    return calculatePersonalTax(input);
-  }, [monthlySalary, simpleMarital, simpleSpouseIncome, numberOfChildren]);
+    return input;
+  }, [monthlySalary, simpleMarital, simpleSpouseIncome, numberOfChildren, year]);
+  const simpleResult = simpleInput && calculatePersonalTax(simpleInput);
 
   const advancedResult = useMemo(() => {
     const hasIncome = Object.values(income).some((v) => v > 0);
     if (!hasIncome) return null;
     const input: TaxCalculationInput = {
-      yearOfAssessment: YEAR_OF_ASSESSMENT,
+      yearOfAssessment: year,
       income,
       reliefs: reliefClaims,
       maritalStatus,
       spouseHasIncome,
       zakatAmount,
-      monthlyPcbPaid: monthlyPcb,
+      monthlyPcbPaid: annual ? 0 : monthlyPcb,
+      annualPcbPaid: annual ? monthlyPcb : undefined,
     };
     return calculatePersonalTax(input);
-  }, [income, reliefClaims, maritalStatus, spouseHasIncome, zakatAmount, monthlyPcb]);
+  }, [income, reliefClaims, maritalStatus, spouseHasIncome, zakatAmount, monthlyPcb, annual, year]);
 
   function handleIncomeChange(field: keyof IncomeInput, value: string) {
-    const num = parseFloat(value) || 0;
+    const num = Math.max(0, parseFloat(value) || 0);
     setIncome((prev) => ({ ...prev, [field]: num }));
   }
 
@@ -154,42 +161,48 @@ export function IncomeForm() {
 
   const currentInput: TaxCalculationInput | undefined = currentResult
     ? mode === "simple"
-      ? {
-          yearOfAssessment: YEAR_OF_ASSESSMENT,
-          income: { employment: monthlySalary * 12, commission: 0, rental: 0, interest: 0, dividend: 0, other: 0 },
-          reliefs: [{ reliefId: "individual", amount: 9000 }],
-          maritalStatus: simpleMarital,
-          spouseHasIncome: simpleSpouseIncome,
-          zakatAmount: 0,
-          monthlyPcbPaid: 0,
-        }
+      ? simpleInput ?? undefined
       : {
-          yearOfAssessment: YEAR_OF_ASSESSMENT,
+          yearOfAssessment: year,
           income,
           reliefs: reliefClaims,
           maritalStatus,
           spouseHasIncome,
           zakatAmount,
-          monthlyPcbPaid: monthlyPcb,
+          monthlyPcbPaid: annual ? 0 : monthlyPcb,
+          annualPcbPaid: annual ? monthlyPcb : undefined,
         }
     : undefined;
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="font-semibold">{t("yearOfAssessment")}
+          <select className="ml-2 rounded-lg border bg-card p-2" value={year}
+            onChange={e => {
+              setYear(Number(e.target.value));
+              setReliefClaims([{ reliefId: "individual", amount: 9000 }]);
+            }}>
+            <option value={2026}>YA 2026</option>
+            <option value={2025}>YA 2025</option>
+          </select>
+        </label>
+        {year === 2026 && <span className="text-xs text-muted-foreground">{t("estimateNote")} <a className="underline" href="https://taxsummaries.pwc.com/malaysia/individual/deductions">PwC · 16/06/2026</a></span>}
+      </div>
       <Tabs
         value={mode}
         onValueChange={(v) => setMode(v as "simple" | "advanced")}
       >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="simple">{t("simpleMode")}</TabsTrigger>
-          <TabsTrigger value="advanced">{t("advancedMode")}</TabsTrigger>
+        <TabsList className="grid min-h-11 w-full grid-cols-2">
+          <TabsTrigger className="text-xs sm:text-sm whitespace-normal" value="simple">{t("simpleMode")}</TabsTrigger>
+          <TabsTrigger className="text-xs sm:text-sm whitespace-normal" value="advanced">{t("advancedMode")}</TabsTrigger>
         </TabsList>
       </Tabs>
 
       {mode === "simple" ? (
         <Card>
           <CardHeader>
-            <CardTitle>{t("simpleTitle")}</CardTitle>
+            <CardTitle>{t("simpleTitle")} · PCB</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -199,14 +212,14 @@ export function IncomeForm() {
                   RM
                 </span>
                 <Input
-                  id="monthly-salary"
+                  id="monthly-salary" placeholder="5,000" inputMode="decimal"
                   type="number"
                   min="0"
                   step="0.01"
                   className="pl-12 text-lg h-12"
                   value={monthlySalary || ""}
                   onChange={(e) =>
-                    setMonthlySalary(parseFloat(e.target.value) || 0)
+                    setMonthlySalary(Math.max(0, parseFloat(e.target.value) || 0))
                   }
                 />
               </div>
@@ -246,7 +259,7 @@ export function IncomeForm() {
                   className="w-24"
                   value={numberOfChildren || ""}
                   onChange={(e) =>
-                    setNumberOfChildren(parseInt(e.target.value) || 0)
+                    setNumberOfChildren(Math.min(50, Math.max(0, parseInt(e.target.value) || 0)))
                   }
                 />
               </div>
@@ -274,7 +287,7 @@ export function IncomeForm() {
 
             {monthlySalary > 0 && (
               <p className="text-sm text-muted-foreground">
-                {t("annualEquivalent")}: RM{" "}
+                <span className="block mb-2">{t("assumptions")}</span>{t("annualEquivalent")}: RM{" "}
                 {(monthlySalary * 12).toLocaleString("en-MY", {
                   minimumFractionDigits: 2,
                 })}
@@ -375,7 +388,7 @@ export function IncomeForm() {
           </Card>
 
           <ReliefSelector
-            yearOfAssessment={YEAR_OF_ASSESSMENT}
+            yearOfAssessment={year}
             claims={reliefClaims}
             onClaimsChange={setReliefClaims}
           />
@@ -396,26 +409,29 @@ export function IncomeForm() {
                     className="pl-12"
                     value={zakatAmount || ""}
                     onChange={(e) =>
-                      setZakatAmount(parseFloat(e.target.value) || 0)
+                      setZakatAmount(Math.max(0, parseFloat(e.target.value) || 0))
                     }
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pcb">{t("monthlyPcb")}</Label>
+                <select aria-label="PCB" className="max-w-full text-sm font-medium bg-card" value={annual ? "annual" : "monthly"} onChange={e => {setAnnual(e.target.value === "annual"); setMonthlyPcb(0);}}>
+                  <option value="annual">{t("annualPcb")}</option>
+                  <option value="monthly">{t("monthlyPcb")}</option>
+                </select>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                     RM
                   </span>
                   <Input
-                    id="pcb"
+                    id="pcb" aria-label={annual ? t("annualPcb") : t("monthlyPcb")}
                     type="number"
                     min="0"
                     step="0.01"
                     className="pl-12"
                     value={monthlyPcb || ""}
                     onChange={(e) =>
-                      setMonthlyPcb(parseFloat(e.target.value) || 0)
+                      setMonthlyPcb(Math.max(0, parseFloat(e.target.value) || 0))
                     }
                   />
                 </div>

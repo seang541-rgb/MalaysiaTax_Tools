@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
@@ -35,7 +36,7 @@ export default function CorporateToolsPage() {
       eyebrow="Corporate Tools"
       title={t("title")}
       subtitle={t("hubIntro")}
-      creditLabel="1 credit"
+      creditLabel={String(BILLING_FEATURE_COSTS.corporate_tools_run) + " credits"}
       resultTitle="Tool workflow"
     >
       <div className="grid gap-4 sm:grid-cols-2">

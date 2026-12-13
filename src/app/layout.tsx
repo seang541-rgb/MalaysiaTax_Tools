@@ -33,13 +33,13 @@ export const metadata: Metadata = {
     siteName: "MYTax",
     title: "MYTax - Free Malaysia Tax Calculator",
     description:
-      "Calculate personal tax, corporate tax, PCB, EPF/SOCSO/EIS, and SST — free, trilingual, instant results.",
+      "Free resident income tax and basic PCB estimates for YA2026 in English, Chinese and Malay.",
   },
   twitter: {
     card: "summary_large_image",
     title: "MYTax - Free Malaysia Tax Calculator",
     description:
-      "Calculate personal tax, corporate tax, PCB, EPF/SOCSO/EIS, and SST — free, trilingual.",
+      "Estimate resident tax and basic PCB for YA2026 for free.",
   },
   manifest: "/manifest.json",
   icons: {

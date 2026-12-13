@@ -316,7 +316,7 @@ describe("AI chat billing gate", () => {
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).toContain('"assumptions"');
-    expect(text).toContain("YA2025");
+    expect(text).toContain("YA2026");
     expect(text).toContain("Malaysian tax resident individual");
   });
 
@@ -456,7 +456,7 @@ describe("AI chat billing gate", () => {
     expect(res.status).toBe(200);
     await expect(res.text()).resolves.toContain("MYTax tool calculation");
     expect(chatStreamMock).not.toHaveBeenCalled();
-    expect(refundCreditsMock).not.toHaveBeenCalled();
+    expect(refundCreditsMock).toHaveBeenCalledWith(expect.objectContaining({errorCode:"AGENT_FAILED"}));
   });
 
   it("refunds credits when the provider returns a non-200 response without a tool result", async () => {
@@ -578,7 +578,7 @@ describe("AI chat billing gate", () => {
     expect(refundCreditsMock).not.toHaveBeenCalled();
   });
 
-  it("does not refund credits when the stream emits DONE and then fails", async () => {
+  it("refunds when DONE arrives without answer text", async () => {
     getUserMock.mockResolvedValue({
       data: { user: { id: "user-1", email: "user@example.com" } },
     });
@@ -618,7 +618,7 @@ describe("AI chat billing gate", () => {
     await expect(reader.read()).rejects.toThrow("stream broke after done");
 
     await vi.waitFor(() => {
-      expect(refundCreditsMock).not.toHaveBeenCalled();
+      expect(refundCreditsMock).toHaveBeenCalledOnce();
     });
   });
 

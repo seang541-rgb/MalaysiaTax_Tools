@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { EmployerForm } from "@/components/employer-form";
@@ -26,7 +27,7 @@ export default function EmployerPage() {
       eyebrow="Employer / PCB"
       title={t("title")}
       subtitle={t("subtitle")}
-      creditLabel="Free"
+      creditLabel={String(BILLING_FEATURE_COSTS.employer_obligations_calculation) + " credits"}
       resultTitle="Payroll preview"
     >
       <PaidFeatureGate>

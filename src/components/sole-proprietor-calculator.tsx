@@ -32,7 +32,7 @@ export function SoleProprietorCalculator() {
   const result = useMemo(() => {
     if (revenue <= 0 && otherIncome <= 0) return null;
     return calculateSoleProprietorTax({
-      yearOfAssessment: 2025,
+      yearOfAssessment: 2026,
       businessRevenue: revenue,
       businessExpenses: expenses,
       capitalAllowance,

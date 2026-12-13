@@ -1,3 +1,4 @@
+import { BILLING_FEATURE_COSTS } from "@/lib/billing/plans";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { CorporateTaxForm } from "@/components/corporate-tax-form";
@@ -26,7 +27,7 @@ export default function CorporateTaxPage() {
       eyebrow="Corporate Tax"
       title={t("title")}
       subtitle={t("subtitle")}
-      creditLabel="1 credit"
+      creditLabel={String(BILLING_FEATURE_COSTS.corporate_tax_calculation) + " credits"}
       resultTitle="Tax estimate"
     >
       <PaidFeatureGate>

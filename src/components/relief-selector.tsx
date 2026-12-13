@@ -81,7 +81,7 @@ export function ReliefSelector({
   }
 
   function updateAmount(reliefId: string, value: string, maxAmount: number) {
-    const num = Math.min(parseFloat(value) || 0, maxAmount);
+    const num = Math.max(0, Math.min(parseFloat(value) || 0, maxAmount));
     onClaimsChange(
       claims.map((c) => (c.reliefId === reliefId ? { ...c, amount: num } : c))
     );
@@ -127,7 +127,7 @@ export function ReliefSelector({
                   return (
                     <div
                       key={def.id}
-                      className="flex items-center gap-3 rounded-md border p-3"
+                      className="flex flex-wrap items-center gap-3 rounded-md border p-3"
                     >
                       <Checkbox
                         id={def.id}
@@ -139,9 +139,9 @@ export function ReliefSelector({
                       />
                       <Label
                         htmlFor={def.id}
-                        className="flex-1 cursor-pointer text-sm"
+                        className="min-w-32 flex-1 flex-wrap cursor-pointer text-sm"
                       >
-                        {t(def.id)}
+                        {t(yearOfAssessment === 2026 && ["ev_charging","childcare_fees","life_insurance","housing_loan_interest"].includes(def.id) ? def.id + "26" : def.id)}
                         <span className="ml-2 text-xs text-muted-foreground">
                           ({tCommon("max")} RM{def.maxAmount.toLocaleString()})
                         </span>

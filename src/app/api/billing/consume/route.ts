@@ -12,6 +12,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 const CLIENT_CONSUMABLE_FEATURES = new Set<BillingFeature>([
   "corporate_tax_calculation",
   "sst_calculation",
+  "joint_assessment",
   "employer_obligations_calculation",
   "property_calculation",
   "einvoice_check",
@@ -24,14 +25,6 @@ function isClientConsumableFeature(value: unknown): value is BillingFeature {
     typeof value === "string" &&
     CLIENT_CONSUMABLE_FEATURES.has(value as BillingFeature)
   );
-}
-
-function getRequestSummary(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return {};
-  }
-
-  return value as Record<string, unknown>;
 }
 
 export async function POST(request: Request) {
@@ -64,12 +57,14 @@ export async function POST(request: Request) {
       userId: user.id,
       feature: body.feature,
       amount,
-      requestSummary: getRequestSummary(body.requestSummary),
+      ...(body.trialOnly === true ? {trialOnly: true} : {}),
+      requestSummary: {},
     });
 
     return Response.json({
       balance: result.balance,
-      chargedCredits: amount,
+      chargedCredits: result.usedTrial ? 0 : amount,
+      trialsRemaining: result.trialsRemaining,
     });
   } catch (error) {
     if (error instanceof InsufficientCreditsError) {

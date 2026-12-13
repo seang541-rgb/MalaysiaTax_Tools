@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Coins } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function CreditBalance() {
+  const t = useTranslations("account");
+  const [trials, setTrials] = useState(0);
   const [balance, setBalance] = useState<number | null>(null);
   const supabase = useMemo(() => {
     if (
@@ -27,8 +30,9 @@ export function CreditBalance() {
       }
 
       const data = (await res.json().catch(() => null)) as {
-        balance?: unknown;
+        balance?: unknown; trialsRemaining?: number;
       } | null;
+      setTrials(data?.trialsRemaining ?? 0);
       setBalance(typeof data?.balance === "number" ? data.balance : null);
     } catch {
       setBalance(null);
@@ -62,6 +66,9 @@ export function CreditBalance() {
       const balance = (event as CustomEvent<{ balance?: unknown }>).detail
         ?.balance;
       if (typeof balance === "number") setBalance(balance);
+      const remaining = (event as CustomEvent).detail?.trialsRemaining;
+      if (typeof remaining === "number") setTrials(remaining);
+      else if (typeof balance !== "number") void refreshBalance();
     }
 
     window.addEventListener("mytax:credits-updated", handleCreditsUpdated);
@@ -78,8 +85,9 @@ export function CreditBalance() {
       href="/account"
       className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/40 px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
       title={`Credits: ${balance}`}
-      aria-label={`Credits: ${balance}`}
+      aria-label={t("trials", {count: trials}) + " · " + balance + " credits"}
     >
+      <span className="text-xs">{t("trials", {count: trials})}</span>
       <Coins className="h-4 w-4" />
       <span className="hidden 2xl:inline">Credits</span>
       <span>{balance}</span>

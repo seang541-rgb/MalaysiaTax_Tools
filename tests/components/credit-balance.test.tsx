@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CreditBalance } from "@/components/credit-balance";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
+vi.mock("next-intl", () => ({ useTranslations: () => (_key: string, args: {count:number}) => "Trials " + args.count }));
+
 let authStateHandler:
   | ((event: string, session: { user?: { email: string } } | null) => void)
   | null = null;
@@ -88,7 +90,7 @@ describe("CreditBalance", () => {
 
     authStateHandler?.("SIGNED_IN", { user: { email: "user@example.com" } });
 
-    expect(await screen.findByLabelText("Credits: 5")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Trials 0 · 5 credits")).toBeInTheDocument();
     expect(screen.getByText("Credits")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
   });
@@ -106,12 +108,12 @@ describe("CreditBalance", () => {
 
     render(<CreditBalance />);
 
-    expect(await screen.findByLabelText("Credits: 5")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Trials 0 · 5 credits")).toBeInTheDocument();
 
     window.dispatchEvent(
       new CustomEvent("mytax:credits-updated", { detail: { balance: 4 } })
     );
 
-    expect(await screen.findByLabelText("Credits: 4")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Trials 0 · 4 credits")).toBeInTheDocument();
   });
 });

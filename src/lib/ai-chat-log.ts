@@ -1,7 +1,7 @@
 /**
  * AI 问答质量日志 —— 异步、非阻塞、绝不影响用户响应。
  * 写入 owner 自己的 Supabase(service role),供产品方回顾问答质量、
- * 发现高频问题与答错的情况。任何失败都静默吞掉。
+ * 仅保存工具和长度等指标，不写入问答正文。任何失败都静默吞掉。
  */
 export async function logChatInteraction(input: {
   userId: string | null;
@@ -28,8 +28,8 @@ export async function logChatInteraction(input: {
     await client.from("ai_chat_logs").insert({
       user_id: input.userId,
       locale: input.locale,
-      question: input.question.slice(0, 2000),
-      answer: input.answer.slice(0, 8000),
+      question: "[redacted]",
+      answer: "[redacted]",
       answer_length: input.answer.length,
       used_rag: input.usedRag,
       used_precalc: input.usedPrecalc,

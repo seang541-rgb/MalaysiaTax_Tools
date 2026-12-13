@@ -34,6 +34,7 @@ export const BILLING_PACKS: BillingPack[] = [
 
 export const BILLING_FEATURE_COSTS = {
   ai_tax_question: 1,
+  joint_assessment: 2,
   corporate_tax_calculation: 2,
   sst_calculation: 2,
   employer_obligations_calculation: 2,

@@ -110,7 +110,19 @@ describe("billing consume route", () => {
       userId: "user-1",
       feature: "sst_calculation",
       amount: 2,
-      requestSummary: { taxableRevenue: 500000 },
+      requestSummary: {},
     });
+  });
+
+  it("uses a single trial instead of five paid credits for a batch", async () => {
+    getUserMock.mockResolvedValue({ data: { user: { id: "user-1" } } });
+    consumeCreditsMock.mockResolvedValue({ balance: 10, trialsRemaining: 4, usedTrial: true });
+    const { POST } = await import("@/app/api/billing/consume/route");
+    const res = await POST(new Request("http://localhost/api/billing/consume", {
+      method: "POST",
+      body: JSON.stringify({feature: "batch_pcb_run", trialOnly: true}),
+    }));
+    expect(await res.json()).toEqual({balance: 10, trialsRemaining: 4, chargedCredits: 0});
+    expect(consumeCreditsMock).toHaveBeenCalledWith(expect.objectContaining({amount: 5, trialOnly: true}));
   });
 });

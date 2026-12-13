@@ -189,11 +189,10 @@ describe("Personal Tax Engine", () => {
       expect(result.dividendTax).toBe(1000); // 2% of 50000
     });
 
-    it("does not charge dividend tax before YA2025", () => {
-      const result = calculatePersonalTax(
+    it("rejects unsupported YA2024 instead of applying later rules", () => {
+      expect(() => calculatePersonalTax(
         makeInput({ yearOfAssessment: 2024, income: div(150000) })
-      );
-      expect(result.dividendTax).toBe(0);
+      )).toThrow("Unsupported YA: 2024");
     });
 
     it("rebate does not offset dividend tax", () => {
