@@ -1,3 +1,4 @@
+import { billingEnvironmentReady } from "@/lib/billing/environment";
 import { billingErrorResponse } from "@/lib/billing/errors";
 import { getBillingPack } from "@/lib/billing/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -42,6 +43,9 @@ function shouldPersistNewCustomer(hasStoredCustomer: boolean): boolean {
 }
 
 export async function POST(request: Request) {
+  if (!billingEnvironmentReady()) {
+    return billingErrorResponse("CHECKOUT_UNAVAILABLE", 503, "Billing environment is not ready.");
+  }
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -88,7 +92,9 @@ export async function POST(request: Request) {
     ]);
 
   const requestUrl = new URL(request.url);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? requestUrl.origin;
+  const appUrl = process.env.VERCEL_ENV === "preview"
+    ? requestUrl.origin
+    : process.env.NEXT_PUBLIC_APP_URL ?? requestUrl.origin;
   const admin = createSupabaseAdminClient();
   const stripe = createStripeClient();
 

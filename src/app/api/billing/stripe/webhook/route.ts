@@ -1,8 +1,18 @@
+import {
+  billingEnvironmentReady,
+  matchesPaymentMode,
+} from "@/lib/billing/environment";
 import { getBillingPack } from "@/lib/billing/plans";
 import type Stripe from "stripe";
 import { grantCredits } from "@/lib/billing/credits";
 
 export async function POST(request: Request) {
+  if (!billingEnvironmentReady()) {
+    return Response.json(
+      { error: "Billing environment is not ready." },
+      { status: 503 },
+    );
+  }
   const signature = request.headers.get("stripe-signature");
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -29,6 +39,9 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!matchesPaymentMode(event.livemode)) {
+    return Response.json({ error: "Incorrect payment mode." }, { status: 400 });
+  }
   const admin = createSupabaseAdminClient();
   const { data: existing, error: lookupError } = await admin
     .from("stripe_events")
@@ -58,6 +71,7 @@ export async function POST(request: Request) {
       return Response.json({ received: true, pending: true });
     }
     if (
+      !matchesPaymentMode(session.livemode) ||
       session.payment_status !== "paid" ||
       !userId ||
       session.client_reference_id !== userId ||
@@ -92,6 +106,9 @@ export async function POST(request: Request) {
     payload: event as unknown as Record<string, unknown>,
   });
 
+  if (insertError?.code === "23505") {
+    return Response.json({ received: true, duplicate: true });
+  }
   if (insertError) {
     throw new Error(insertError.message);
   }

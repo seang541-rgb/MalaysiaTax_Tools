@@ -225,3 +225,18 @@ The 2026 rate bands and relief limits were checked against PwC Malaysia's
 [resident rates](https://taxsummaries.pwc.com/malaysia/individual/taxes-on-personal-income)
 and [deductions](https://taxsummaries.pwc.com/malaysia/individual/deductions)
 reviewed 16 June 2026. Corporate, property and indirect taxes are separate scopes.
+
+### Stripe sandbox checks
+
+Run `npm test -- tests/billing` for signed webhook fixtures against an in-memory
+Postgres wallet. Run `npm run billing:preview` in a Preview environment for a
+read-only Stripe price check. It never creates payments.
+
+Preview checkout and webhooks return 503 until BILLING_SANDBOX_PROJECT_REF
+matches a dedicated non-production NEXT_PUBLIC_SUPABASE_URL. Scope the URL,
+anon key, service role key, site and app URLs to that same sandbox deployment.
+Use test Stripe credentials and the signing secret for the preview destination.
+The destination must be reachable by Stripe at /api/billing/stripe/webhook
+and subscribe to checkout.session.completed and checkout.session.async_payment_succeeded.
+Check that the test endpoint does not target production. Verify the Stripe
+delivery status and one purchase row for the session before enabling customer use.

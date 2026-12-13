@@ -183,6 +183,9 @@ begin
   values (p_user_id, 0)
   on conflict (user_id) do nothing;
 
+  -- Serialize concurrent deliveries before checking the session receipt.
+  perform 1 from public.credit_balances where user_id = p_user_id for update;
+
   if exists (
     select 1
     from public.credit_transactions

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/check-preview-stripe.mjs",
+    "billing:preview": "node scripts/check-preview-stripe.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -35,6 +35,7 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
