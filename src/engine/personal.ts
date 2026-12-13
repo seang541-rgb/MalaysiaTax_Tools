@@ -71,7 +71,7 @@ function calculateReliefs(
   return [...amounts.values()].reduce((a, b) => a + b, 0);
 }
 
-function calculateTaxByBands(
+export function calculateTaxByBands(
   chargeableIncome: number,
   yearOfAssessment: number,
 ): TaxBandResult[] {
@@ -83,9 +83,12 @@ function calculateTaxByBands(
     if (remaining <= 0) break;
     const bandWidth = band.max === Infinity ? remaining : band.max - band.min;
     const taxableInBand = Math.min(remaining, bandWidth);
-    const taxForBand = Math.round(taxableInBand * band.rate * 100) / 100;
+    const taxForBand =
+      Math.round(
+        (Math.round(taxableInBand * 100) * Math.round(band.rate * 100)) / 100,
+      ) / 100;
     results.push({ band, taxableInBand, taxForBand });
-    remaining -= taxableInBand;
+    remaining = money(remaining - taxableInBand);
   }
 
   return results;
@@ -108,7 +111,8 @@ export function calculatePersonalTax(
   const chargeableIncome = Math.max(0, money(grossIncome - totalReliefs));
   const dividendBase =
     grossIncome > 0 ? money((dividend / grossIncome) * chargeableIncome) : 0;
-  const dividendTax = money(dividendBase * 0.02);
+  const dividendTax =
+    Math.round((Math.round(dividendBase * 100) * 2) / 100) / 100;
   const bandBreakdown = calculateTaxByBands(
     money(chargeableIncome - dividendBase),
     input.yearOfAssessment,

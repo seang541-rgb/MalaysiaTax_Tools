@@ -29,7 +29,7 @@
     "rental": "Net taxable rent",
     "interest": "Taxable interest only (exclude exempt bank interest)",
     "dividend": "Eligible Malaysian dividends before RM100,000 threshold",
-    "other": "Other Income",
+    "other": "Other ordinary taxable income (exclude dividends and LLP distributions)",
     "reliefSection": "Tax Reliefs",
     "maritalStatus": "Marital Status",
     "single": "Single",
@@ -584,6 +584,7 @@
     "disclaimer": "Simplified single-business computation for estimation. Items like interest restriction, double deductions, group relief and investment incentives are not covered — engage a licensed tax agent for filing."
   },
   "soleprop": {
+    "spouseClaim": "My total includes the eligible RM4,000 spouse deduction",
     "inputTitle": "Sole Proprietor / Partnership Tax (Form B)",
     "inputSubtitle": "Business owners are taxed at individual rates, not corporate rates. Enter your business figures to estimate your Form B tax.",
     "businessSection": "Business income",
@@ -905,6 +906,13 @@
     "s7Desc": "We may update this Disclaimer at any time. Continued use after changes means you accept the updated version."
   },
   "jointAssessment": {
+    "wifeAssessment": "Assess jointly in the wife’s name. Enter breastfeeding equipment only for the wife. If unchecked, joint filing excludes it.",
+    "nursingWarning": "Only the wife may claim breastfeeding equipment. Remove the other entry.",
+    "interestHint": "Enter each person’s full annual first-home interest paid, even above the relief cap.",
+    "confirmHome": "We are the only two claimants for the same first home. Split the cap by interest paid.",
+    "homeWarning": "Both entered interest. Comparison requires the same home, matching price tier and no other claimants. Confirm to continue.",
+    "sspn": "Both entered SSPN. For separate filing only {person} claims their net deposit to minimise household tax.",
+    "childcare_fees": "Both entered childcare fees. For separate filing only {person} claims their own payment to minimise household tax.",
     "metaTitle": "Joint vs Separate Assessment Calculator Malaysia (2026)",
     "metaDescription": "Compare joint and separate tax assessment for married couples in Malaysia. Enter each spouse's income and reliefs to see which method pays less tax.",
     "h1": "Joint vs Separate Assessment Calculator",
@@ -913,7 +921,7 @@
     "spouse2": "Spouse 2",
     "annualIncome": "Annual income (RM)",
     "employment": "Employment",
-    "other": "Other income",
+    "other": "Other ordinary taxable income (exclude dividends and LLP distributions)",
     "compare": "Compare",
     "reset": "Reset",
     "resultsTitle": "Comparison",

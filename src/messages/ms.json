@@ -29,7 +29,7 @@
     "rental": "Sewa bersih bercukai",
     "interest": "Faedah bercukai sahaja (kecuali faedah bank dikecualikan)",
     "dividend": "Dividen Malaysia yang layak sebelum ambang RM100,000",
-    "other": "Pendapatan Lain",
+    "other": "Pendapatan bercukai biasa lain (kecuali dividen dan agihan PLT)",
     "reliefSection": "Pelepasan Cukai",
     "maritalStatus": "Status Perkahwinan",
     "single": "Bujang",
@@ -725,6 +725,7 @@
     "disclaimer": "Pengiraan ringkas untuk satu perniagaan, bagi tujuan anggaran. Sekatan faedah, potongan dua kali, pelepasan kumpulan dan insentif pelaburan tidak diliputi — lantik ejen cukai berlesen untuk pemfailan."
   },
   "soleprop": {
+    "spouseClaim": "Jumlah termasuk pelepasan pasangan RM4,000 yang layak",
     "inputTitle": "Cukai Milikan Tunggal / Perkongsian (Borang B)",
     "inputSubtitle": "Pemilik perniagaan dicukai pada kadar individu, bukan kadar korporat. Masukkan angka perniagaan untuk anggar cukai Borang B anda.",
     "businessSection": "Pendapatan perniagaan",
@@ -905,6 +906,13 @@
     "s7Desc": "Kami boleh mengemas kini Penafian ini pada bila-bila masa. Penggunaan berterusan selepas perubahan bermakna anda menerima versi yang dikemas kini."
   },
   "jointAssessment": {
+    "wifeAssessment": "Taksiran bersama atas nama isteri. Isikan peralatan penyusuan untuk isteri sahaja. Jika tidak ditandakan, tuntutan ini tidak dikira dalam taksiran bersama.",
+    "nursingWarning": "Hanya isteri boleh menuntut peralatan penyusuan. Padamkan tuntutan yang satu lagi.",
+    "interestHint": "Masukkan faedah tahunan rumah pertama yang dibayar setiap orang walaupun melebihi had.",
+    "confirmHome": "Kami sahaja yang menuntut bagi rumah pertama yang sama. Bahagikan had mengikut faedah dibayar.",
+    "homeWarning": "Kedua-duanya mengisi faedah. Sahkan rumah dan julat harga yang sama tanpa penuntut lain untuk meneruskan.",
+    "sspn": "Kedua-duanya mengisi SSPN. Bagi taksiran berasingan, hanya {person} menuntut simpanan bersih sendiri untuk meminimumkan cukai keluarga.",
+    "childcare_fees": "Kedua-duanya mengisi yuran penjagaan anak. Bagi taksiran berasingan, hanya {person} menuntut bayaran sendiri untuk meminimumkan cukai keluarga.",
     "metaTitle": "Kalkulator Taksiran Bersama vs Berasingan Malaysia 2026",
     "metaDescription": "Bandingkan taksiran cukai bersama dan berasingan untuk pasangan berkahwin di Malaysia. Masukkan pendapatan dan pelepasan setiap pasangan untuk lihat kaedah mana bayar cukai lebih rendah.",
     "h1": "Kalkulator Taksiran Bersama vs Berasingan",
@@ -913,7 +921,7 @@
     "spouse2": "Pasangan 2",
     "annualIncome": "Pendapatan tahunan (RM)",
     "employment": "Penggajian",
-    "other": "Pendapatan lain",
+    "other": "Pendapatan bercukai biasa lain (kecuali dividen dan agihan PLT)",
     "compare": "Banding",
     "reset": "Set semula",
     "resultsTitle": "Perbandingan",

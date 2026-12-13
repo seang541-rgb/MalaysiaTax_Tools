@@ -41,7 +41,11 @@ interface SpouseState {
 }
 
 function initialSpouse(): SpouseState {
-  return { employment: 0, other: 0, reliefs: [{ reliefId: "individual", amount: 9000 }] };
+  return {
+    employment: 0,
+    other: 0,
+    reliefs: [{ reliefId: "individual", amount: 9000 }],
+  };
 }
 
 function toProfile(s: SpouseState): SpouseTaxProfile {
@@ -80,7 +84,10 @@ function SpousePanel({
               min="0"
               value={state.employment || ""}
               onChange={(e) =>
-                onChange({ ...state, employment: parseFloat(e.target.value) || 0 })
+                onChange({
+                  ...state,
+                  employment: parseFloat(e.target.value) || 0,
+                })
               }
             />
           </div>
@@ -100,6 +107,7 @@ function SpousePanel({
         </CardContent>
       </Card>
       <ReliefSelector
+        actualInterest
         yearOfAssessment={YEAR}
         claims={state.reliefs}
         onClaimsChange={(reliefs) => onChange({ ...state, reliefs })}
@@ -113,14 +121,28 @@ export function JointVsSeparateForm() {
   const [spouse1, setSpouse1] = useState<SpouseState>(initialSpouse());
   const [spouse2, setSpouse2] = useState<SpouseState>(initialSpouse());
 
+  const [jointInWifeName, setJointInWifeName] = useState(false);
+  const nursingClaims = [spouse1, spouse2].filter((s) =>
+    s.reliefs.some(
+      (c) => c.reliefId === "breastfeeding_equipment" && c.amount > 0,
+    ),
+  ).length;
+  const [confirmedTier, setConfirmedTier] = useState("");
+  const home = (s: SpouseState) =>
+    s.reliefs.find((c) => c.reliefId.startsWith("housing_loan_"))?.reliefId;
+  const tier = home(spouse1);
+  const both = tier && home(spouse2);
+  const sameHome = !!both && tier === both && confirmedTier === tier;
   const comparison = useMemo(
     () =>
       compareJointVsSeparate({
         yearOfAssessment: YEAR,
+        sameHome,
+        jointInWifeName,
         spouse1: toProfile(spouse1),
         spouse2: toProfile(spouse2),
       }),
-    [spouse1, spouse2]
+    [spouse1, spouse2, sameHome, jointInWifeName],
   );
 
   const { separateTax, jointTax, recommended, saving } = comparison;
@@ -129,62 +151,113 @@ export function JointVsSeparateForm() {
   return (
     <div className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2">
-        <SpousePanel label={t("spouse1")} state={spouse1} onChange={setSpouse1} />
-        <SpousePanel label={t("spouse2")} state={spouse2} onChange={setSpouse2} />
+        <SpousePanel
+          label={t("spouse1")}
+          state={spouse1}
+          onChange={setSpouse1}
+        />
+        <SpousePanel
+          label={t("spouse2")}
+          state={spouse2}
+          onChange={setSpouse2}
+        />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("resultsTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div
-              className={`rounded-lg border p-4 ${
-                !sameTax && recommended === "separate"
-                  ? "border-primary bg-primary/5"
-                  : ""
-              }`}
-            >
-              <p className="text-sm text-muted-foreground">{t("separateLabel")}</p>
-              <p className="text-2xl font-bold">RM{formatRm(separateTax)}</p>
-              <p className="text-xs text-muted-foreground">{t("totalTax")}</p>
-            </div>
-            <div
-              className={`rounded-lg border p-4 ${
-                !sameTax && recommended === "joint"
-                  ? "border-primary bg-primary/5"
-                  : ""
-              }`}
-            >
-              <p className="text-sm text-muted-foreground">{t("jointLabel")}</p>
-              <p className="text-2xl font-bold">RM{formatRm(jointTax)}</p>
-              <p className="text-xs text-muted-foreground">{t("totalTax")}</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-4">
-            <ArrowRight className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <div>
-              <p className="font-semibold">
-                {sameTax
-                  ? t("bothSame")
-                  : recommended === "joint"
-                    ? t("recommendedJoint")
-                    : t("recommendedSeparate")}
-              </p>
-              {!sameTax && (
+      {(tier || home(spouse2)) && (
+        <p className="text-sm">{t("interestHint")}</p>
+      )}
+      {both && tier === both && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={sameHome}
+            onChange={(e) => setConfirmedTier(e.target.checked ? tier : "")}
+          />
+          {t("confirmHome")}
+        </label>
+      )}
+      {nursingClaims === 1 && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={jointInWifeName}
+            onChange={(e) => setJointInWifeName(e.target.checked)}
+          />
+          {t("wifeAssessment")}
+        </label>
+      )}
+      {nursingClaims > 1 ? (
+        <p role="alert">{t("nursingWarning")}</p>
+      ) : both && !sameHome ? (
+        <p role="alert">{t("homeWarning")}</p>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("resultsTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {(["sspn", "childcare_fees"] as const).map((id) => {
+              const n = comparison.claimants[id];
+              return (
+                n && (
+                  <p key={id} className="text-sm">
+                    {t(id, { person: t(n === 1 ? "spouse1" : "spouse2") })}
+                  </p>
+                )
+              );
+            })}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div
+                className={`rounded-lg border p-4 ${
+                  !sameTax && recommended === "separate"
+                    ? "border-primary bg-primary/5"
+                    : ""
+                }`}
+              >
                 <p className="text-sm text-muted-foreground">
-                  {t("saving", { amount: formatRm(saving) })}
+                  {t("separateLabel")}
                 </p>
-              )}
+                <p className="text-2xl font-bold">RM{formatRm(separateTax)}</p>
+                <p className="text-xs text-muted-foreground">{t("totalTax")}</p>
+              </div>
+              <div
+                className={`rounded-lg border p-4 ${
+                  !sameTax && recommended === "joint"
+                    ? "border-primary bg-primary/5"
+                    : ""
+                }`}
+              >
+                <p className="text-sm text-muted-foreground">
+                  {t("jointLabel")}
+                </p>
+                <p className="text-2xl font-bold">RM{formatRm(jointTax)}</p>
+                <p className="text-xs text-muted-foreground">{t("totalTax")}</p>
+              </div>
             </div>
-          </div>
 
-          <p className="text-xs text-muted-foreground">{t("estimateNote")}</p>
-          <SourceNote topic="joint-assessment" />
-        </CardContent>
-      </Card>
+            <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-4">
+              <ArrowRight className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <p className="font-semibold">
+                  {sameTax
+                    ? t("bothSame")
+                    : recommended === "joint"
+                      ? t("recommendedJoint")
+                      : t("recommendedSeparate")}
+                </p>
+                {!sameTax && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("saving", { amount: formatRm(saving) })}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground">{t("estimateNote")}</p>
+            <SourceNote topic="joint-assessment" />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

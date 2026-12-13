@@ -13,9 +13,12 @@ export interface JointAssessmentInput {
   yearOfAssessment: number;
   spouse1: SpouseTaxProfile;
   spouse2: SpouseTaxProfile;
+  sameHome?: boolean;
+  jointInWifeName?: boolean;
 }
 
 export interface JointAssessmentComparison {
+  claimants: Partial<Record<"sspn" | "childcare_fees", 1 | 2>>;
   separate: {
     spouse1: TaxCalculationResult;
     spouse2: TaxCalculationResult;
@@ -40,7 +43,7 @@ function grossIncome(income: IncomeInput): number {
     income.commission +
     income.rental +
     income.interest +
-    income.dividend +
+    statutoryDividend(income.dividend) +
     income.other
   );
 }
@@ -108,34 +111,78 @@ export function compareJointVsSeparate(
   const spouse1Earns = grossIncome(spouse1.income) > 0;
   const spouse2Earns = grossIncome(spouse2.income) > 0;
 
-  // ── Separate: each spouse assessed individually on their own income ──
-  const sep1 = calculatePersonalTax({
-    yearOfAssessment,
-    income: spouse1.income,
-    reliefs: spouse2Earns
-      ? spouse1.reliefs
-      : [...spouse1.reliefs, { reliefId: "spouse", amount: 4000 }],
-    maritalStatus: "married",
-    spouseHasIncome: spouse2Earns,
-    zakatAmount: spouse1.zakatAmount,
-    monthlyPcbPaid: spouse1.monthlyPcbPaid,
-  });
-  const sep2 = calculatePersonalTax({
-    yearOfAssessment,
-    income: spouse2.income,
-    reliefs: spouse1Earns
-      ? spouse2.reliefs
-      : [...spouse2.reliefs, { reliefId: "spouse", amount: 4000 }],
-    maritalStatus: "married",
-    spouseHasIncome: spouse1Earns,
-    zakatAmount: spouse2.zakatAmount,
-    monthlyPcbPaid: spouse2.monthlyPcbPaid,
-  });
-  const separateTax = liabilityOf(sep1) + liabilityOf(sep2);
+  const a = spouse1.reliefs.slice();
+  const b = spouse2.reliefs.slice();
+  const amount = (claims: ReliefClaim[], id: string) =>
+    claims.reduce(
+      (sum, c) => sum + (c.reliefId === id && c.amount > 0 ? c.amount : 0),
+      0,
+    );
+
+  // PR 7/2025 example 40: apportion one property ceiling by actual interest paid.
+  if (yearOfAssessment === 2026 && input.sameHome) {
+    for (const id of ["housing_loan_interest", "housing_loan_upper"]) {
+      const cap = getReliefDefinitions(yearOfAssessment).find(
+        (d) => d.id === id,
+      )!.maxAmount;
+      const first = amount(a, id),
+        second = amount(b, id);
+      if (first + second <= cap || !first || !second) continue;
+      const share = Math.round((cap * 100 * first) / (first + second)) / 100;
+      for (const [list, value] of [
+        [a, share],
+        [b, cap - share],
+      ] as const) {
+        list.splice(0, list.length, ...list.filter((c) => c.reliefId !== id), {
+          reliefId: id,
+          amount: value,
+        });
+      }
+    }
+  }
+
+  // PR 7/2025 NESS and 6.13.5. Compare at most four legal assignments.
+  // Never transfer an expense to a spouse who did not pay it.
+  const exclusive = (["sspn", "childcare_fees"] as const).filter(
+    (id) => amount(a, id) && amount(b, id),
+  );
+  function assess(
+    profile: SpouseTaxProfile,
+    claims: ReliefClaim[],
+    partnerEarns: boolean,
+  ) {
+    return calculatePersonalTax({
+      ...profile,
+      yearOfAssessment,
+      maritalStatus: "married",
+      spouseHasIncome: partnerEarns,
+      reliefs: partnerEarns
+        ? claims
+        : [...claims, { reliefId: "spouse", amount: 4000 }],
+    });
+  }
+  function option(mask: number) {
+    const claimants: JointAssessmentComparison["claimants"] = {};
+    exclusive.forEach((id, i) => {
+      claimants[id] = mask & (1 << i) ? 2 : 1;
+    });
+    const allowed = (n: number) => (c: ReliefClaim) =>
+      !exclusive.some((id) => id === c.reliefId && claimants[id] !== n);
+    const sep1 = assess(spouse1, a.filter(allowed(1)), spouse2Earns);
+    const sep2 = assess(spouse2, b.filter(allowed(2)), spouse1Earns);
+    const separateTax =
+      Math.round((liabilityOf(sep1) + liabilityOf(sep2)) * 100) / 100;
+    return { sep1, sep2, separateTax, claimants };
+  }
+  let best = option(0);
+  for (let mask = 1; mask < 2 ** exclusive.length; mask++) {
+    const candidate = option(mask);
+    if (candidate.separateTax < best.separateTax) best = candidate;
+  }
+  const { sep1, sep2, separateTax, claimants } = best;
 
   // ── Joint: combined income under one spouse, pooled reliefs + spouse relief ──
-  // The pool-and-cap model is symmetric, so whichever spouse is assessed yields
-  // the same tax; one computation suffices.
+  // PR 7/2025 examples 28–29: breastfeeding equipment cannot transfer to the husband.
   const joint = calculatePersonalTax({
     yearOfAssessment,
     income: combineIncome(spouse1.income, spouse2.income),
@@ -143,6 +190,8 @@ export function compareJointVsSeparate(
       spouse1.reliefs,
       spouse2.reliefs,
       yearOfAssessment,
+    ).filter(
+      (c) => c.reliefId !== "breastfeeding_equipment" || input.jointInWifeName,
     ),
     maritalStatus: "married",
     spouseHasIncome: false,
@@ -152,11 +201,12 @@ export function compareJointVsSeparate(
   const jointTax = liabilityOf(joint);
 
   return {
+    claimants,
     separate: { spouse1: sep1, spouse2: sep2, totalTax: separateTax },
     joint,
     separateTax,
     jointTax,
     recommended: jointTax < separateTax ? "joint" : "separate",
-    saving: Math.abs(separateTax - jointTax),
+    saving: Math.round(Math.abs(separateTax - jointTax) * 100) / 100,
   };
 }

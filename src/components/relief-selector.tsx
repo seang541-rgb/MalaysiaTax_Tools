@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +17,7 @@ import { FINANCE_ACT_2025, getReliefDefinitions } from "@/engine/tax-reliefs";
 interface ReliefSelectorProps {
   yearOfAssessment: number;
   claims: ReliefClaim[];
+  actualInterest?: boolean;
   spouseEligible?: boolean;
   onClaimsChange: (claims: ReliefClaim[]) => void;
 }
@@ -44,9 +45,11 @@ function groupByCategory(definitions: ReliefDefinition[]) {
 export function ReliefSelector({
   yearOfAssessment,
   claims,
+  actualInterest = false,
   spouseEligible = false,
   onClaimsChange,
 }: ReliefSelectorProps) {
+  const prefix = useId();
   const t = useTranslations("reliefs");
   const tCalc = useTranslations("calculator");
   const tCommon = useTranslations("common");
@@ -128,6 +131,7 @@ export function ReliefSelector({
               <CollapsibleContent className="space-y-2 pt-2 pl-2">
                 {defs.map((def) => {
                   const checked = isChecked(def.id);
+                  const rawInterest = actualInterest && def.id.startsWith("housing_loan_");
                   const isIndividual = def.id === "individual";
                   return (
                     <div
@@ -135,15 +139,15 @@ export function ReliefSelector({
                       className="flex flex-wrap items-center gap-3 rounded-md border p-3"
                     >
                       <Checkbox
-                        id={def.id}
+                        id={prefix + def.id}
                         checked={checked}
                         disabled={isIndividual}
                         onCheckedChange={() =>
-                          toggleRelief(def.id, def.maxAmount)
+                          toggleRelief(def.id, rawInterest ? 0 : def.maxAmount)
                         }
                       />
                       <Label
-                        htmlFor={def.id}
+                        htmlFor={prefix + def.id}
                         className="min-w-32 flex-1 flex-wrap cursor-pointer text-sm"
                       >
                         {t(
@@ -213,7 +217,7 @@ export function ReliefSelector({
                             type="number"
                             min="0"
                             aria-label={t(def.id)}
-                            max={def.maxAmount}
+                            max={rawInterest ? undefined : def.maxAmount}
                             step="0.01"
                             className="h-8 pl-8 text-sm"
                             value={getAmount(def.id) || ""}
@@ -221,7 +225,7 @@ export function ReliefSelector({
                               updateAmount(
                                 def.id,
                                 e.target.value,
-                                def.maxAmount,
+                                rawInterest ? Infinity : def.maxAmount,
                               )
                             }
                           />

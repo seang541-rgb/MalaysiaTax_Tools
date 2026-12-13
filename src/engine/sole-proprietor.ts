@@ -1,5 +1,5 @@
 import { TaxBandResult } from "./types";
-import { getTaxRates } from "./tax-rates";
+import { calculateTaxByBands } from "./personal";
 
 /**
  * Sole proprietor / partnership business income tax — Malaysia (Form B)
@@ -27,6 +27,7 @@ export interface SoleProprietorInput {
   totalReliefs: number;         // total personal reliefs (incl. RM9,000 personal)
   maritalStatus: "single" | "married";
   spouseHasIncome: boolean;
+  spouseReliefClaimed?: boolean; // RM4,000 included in totalReliefs
   zakatAmount: number;
 }
 
@@ -45,26 +46,6 @@ export interface SoleProprietorResult {
   effectiveRate: number;         // percentage of total income
 }
 
-function calculateTaxByBands(
-  chargeableIncome: number,
-  yearOfAssessment: number
-): TaxBandResult[] {
-  const bands = getTaxRates(yearOfAssessment);
-  const results: TaxBandResult[] = [];
-  let remaining = chargeableIncome;
-
-  for (const band of bands) {
-    if (remaining <= 0) break;
-    const bandWidth = band.max === Infinity ? remaining : band.max - band.min;
-    const taxableInBand = Math.min(remaining, bandWidth);
-    const taxForBand = Math.round(taxableInBand * band.rate * 100) / 100;
-    results.push({ band, taxableInBand, taxForBand });
-    remaining -= taxableInBand;
-  }
-
-  return results;
-}
-
 export function calculateSoleProprietorTax(
   input: SoleProprietorInput
 ): SoleProprietorResult {
@@ -79,7 +60,7 @@ export function calculateSoleProprietorTax(
 
   const totalIncome = Math.max(0, adjustedBusinessIncome + otherIncome-businessLoss);
   const totalReliefs = Math.max(0, input.totalReliefs);
-  const chargeableIncome = Math.max(0, totalIncome - totalReliefs);
+  const chargeableIncome = Math.max(0, Math.round((totalIncome - totalReliefs) * 100) / 100);
 
   const bandBreakdown = calculateTaxByBands(
     chargeableIncome,
@@ -92,14 +73,14 @@ export function calculateSoleProprietorTax(
   let rebateAmount = 0;
   if (chargeableIncome <= 35000) {
     rebateAmount = 400;
-    if (input.maritalStatus === "married" && !input.spouseHasIncome && totalReliefs >= 13000) {
+    if (input.maritalStatus === "married" && !input.spouseHasIncome && input.spouseReliefClaimed && totalReliefs >= 13000) {
       rebateAmount += 400;
     }
   }
 
   const afterRebate = Math.max(0, taxBeforeRebate - rebateAmount);
   const zakatDeduction = Math.min(Math.max(0, input.zakatAmount), afterRebate);
-  const taxPayable = Math.max(0, afterRebate - zakatDeduction);
+  const taxPayable = Math.max(0, Math.round((afterRebate - zakatDeduction) * 100) / 100);
 
   const effectiveRate =
     totalIncome > 0

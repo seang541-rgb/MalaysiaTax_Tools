@@ -61,9 +61,9 @@ describe("calculateSoleProprietorTax", () => {
     expect(r.taxPayable).toBe(0);
   });
 
-  it("doubles the rebate for a married sole proprietor with no spouse income", () => {
+  it("doubles the rebate for a married sole proprietor claiming the full spouse deduction", () => {
     const r = calculateSoleProprietorTax(
-      base({ businessRevenue: 44000, totalReliefs: 13000, maritalStatus: "married", spouseHasIncome: false })
+      base({ businessRevenue: 44000, totalReliefs: 13000, spouseReliefClaimed: true, maritalStatus: "married", spouseHasIncome: false })
     );
     // CI 31000 ≤ 35000 → rebate 800
     expect(r.rebateAmount).toBe(800);

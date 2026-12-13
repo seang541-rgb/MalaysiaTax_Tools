@@ -27,6 +27,7 @@ export function SoleProprietorCalculator() {
   const [totalReliefs, setTotalReliefs] = useState(9000);
   const [maritalStatus, setMaritalStatus] = useState<"single" | "married">("single");
   const [spouseHasIncome, setSpouseHasIncome] = useState(false);
+  const [spouseClaim, setSpouseClaim] = useState(false);
   const [zakatAmount, setZakatAmount] = useState(0);
 
   const result = useMemo(() => {
@@ -40,13 +41,14 @@ export function SoleProprietorCalculator() {
       totalReliefs,
       maritalStatus,
       spouseHasIncome,
+      spouseReliefClaimed: spouseClaim,
       zakatAmount,
     });
-  }, [revenue, expenses, capitalAllowance, otherIncome, totalReliefs, maritalStatus, spouseHasIncome, zakatAmount]);
+  }, [revenue, expenses, capitalAllowance, otherIncome, totalReliefs, maritalStatus, spouseHasIncome, spouseClaim, zakatAmount]);
 
   function handleReset() {
     setRevenue(0); setExpenses(0); setCapitalAllowance(0); setOtherIncome(0);
-    setTotalReliefs(9000); setMaritalStatus("single"); setSpouseHasIncome(false); setZakatAmount(0);
+    setTotalReliefs(9000); setMaritalStatus("single"); setSpouseHasIncome(false); setSpouseClaim(false); setZakatAmount(0);
   }
 
   return (
@@ -69,12 +71,12 @@ export function SoleProprietorCalculator() {
 
           <div className="space-y-3">
             <p className="text-sm font-semibold">{t("personalSection")}</p>
-            <MoneyField id="sp-reliefs" label={t("totalReliefs")} value={totalReliefs} onChange={setTotalReliefs} hint={t("reliefsHint")} />
+            <MoneyField id="sp-reliefs" label={t("totalReliefs")} value={totalReliefs} onChange={(value) => { setTotalReliefs(value); setSpouseClaim(false); }} hint={t("reliefsHint")} />
             <MoneyField id="sp-zakat" label={t("zakat")} value={zakatAmount} onChange={setZakatAmount} />
             <div className="space-y-2">
               <Label className="text-sm">{t("maritalStatus")}</Label>
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant={maritalStatus === "single" ? "default" : "outline"} onClick={() => setMaritalStatus("single")}>
+                <Button type="button" size="sm" variant={maritalStatus === "single" ? "default" : "outline"} onClick={() => { setMaritalStatus("single"); setSpouseClaim(false); }}>
                   {t("single")}
                 </Button>
                 <Button type="button" size="sm" variant={maritalStatus === "married" ? "default" : "outline"} onClick={() => setMaritalStatus("married")}>
@@ -84,8 +86,14 @@ export function SoleProprietorCalculator() {
             </div>
             {maritalStatus === "married" && (
               <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" checked={spouseHasIncome} onChange={(e) => setSpouseHasIncome(e.target.checked)} />
+                <input type="checkbox" checked={spouseHasIncome} onChange={(e) => { setSpouseHasIncome(e.target.checked); setSpouseClaim(false); }} />
                 <span>{t("spouseHasIncome")}</span>
+              </label>
+            )}
+            {maritalStatus === "married" && !spouseHasIncome && totalReliefs >= 13000 && (
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" checked={spouseClaim} onChange={(e) => setSpouseClaim(e.target.checked)} />
+                <span>{t("spouseClaim")}</span>
               </label>
             )}
           </div>
