@@ -64,7 +64,7 @@ export function PricingTrustPanel({ locale = "en" }: { locale?: string }) {
             getDescription(item.label, locale) ?? item.description;
           return (
             <div key={locale === "zh" ? ["Stripe 支付","单次付款","积分到账","账户记录"][index] : locale === "ms" ? ["Stripe","Bayaran","Kredit","Akaun"][index] : item.label} className="flex gap-3">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>

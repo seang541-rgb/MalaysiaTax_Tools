@@ -40,8 +40,8 @@ describe("ToolPageShell", () => {
     expect(screen.getByText("Corporate Tax")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Company tax calculator" })).toBeInTheDocument();
     expect(screen.getByText("填写时需要帮忙？")).toBeInTheDocument();
-    expect(screen.getByText("使用 credits 前")).toBeInTheDocument();
-    expect(screen.getAllByText("1 credit")).toHaveLength(2);
+    expect(screen.getByText("试用与收费")).toBeInTheDocument();
+    expect(screen.getAllByText("1 积分")).toHaveLength(2);
     expect(screen.getByRole("form", { name: "Company details" })).toBeInTheDocument();
   });
 });

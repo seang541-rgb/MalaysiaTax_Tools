@@ -99,7 +99,7 @@ export function PaidFeatureGate({ children }: { children: ReactNode }) {
       {status !== "checking" ? (
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           {status === "auth" ? (
-            <div className="inline-flex justify-center rounded-md border px-4 py-2">
+            <div className="gate-login inline-flex justify-center rounded-md bg-primary text-primary-foreground px-4 py-2">
               <AuthButton />
             </div>
           ) : (

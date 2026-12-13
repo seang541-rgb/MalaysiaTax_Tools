@@ -9,6 +9,14 @@
     "about": "About"
   },
   "calculator": {
+    "family": "Income & family",
+    "free": "Free estimate, no sign-up required",
+    "ask": "Ask the AI tax assistant",
+    "example": "Example",
+    "kids": "Children under 18",
+    "average": "Monthly average",
+    "less": "One fewer child",
+    "more": "One more child",
     "annualPcb": "Annual PCB paid (EA form)",
     "estimateNote": "Resident estimate · check with HASiL before filing.",
     "assumptions": "Assumes 12 months, 11% EPF up to RM4,000 and RM350 SOCSO/EIS. Use full mode for actual amounts.",
@@ -322,6 +330,8 @@
     "salesVsServiceDesc": "Sales Tax is imposed on manufacturers of taxable goods and on importers. Service Tax is charged on prescribed services. Since 1 July 2025: rental/leasing 8% (RM1M threshold), construction 6% (RM1.5M), financial services 8% (RM1M), private healthcare for non-citizens 6% (RM1.5M), and private education 6% (no threshold). Residential rental and residential construction remain non-taxable."
   },
   "nav2": {
+    "allTools": "Tax tools",
+    "assistantShort": "AI",
     "start": "Home",
     "tools": "Tools",
     "wallet": "Credits",
@@ -338,6 +348,7 @@
     "pricing": "Pricing"
   },
   "auth": {
+    "offline": "Sign-in is unavailable in this preview.",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "createAccount": "Create account",

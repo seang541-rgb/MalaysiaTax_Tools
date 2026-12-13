@@ -42,7 +42,7 @@ export default function CorporateToolsPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {tools.map((tool) => (
           <Link key={tool.href} href={tool.href} className="group">
-            <div className="h-full rounded-lg border border-zinc-200 bg-white p-5 shadow-sm transition-colors hover:border-emerald-200 hover:shadow-md">
+            <div className="h-full rounded-lg border border-zinc-200 bg-white p-5 shadow-sm transition-colors hover:border-blue-200 hover:shadow-md">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-zinc-950">
                   {tool.title}

@@ -9,7 +9,7 @@ export function Footer() {
   const locale = useLocale();
 
   return (
-    <footer className="border-t border-zinc-200 bg-white py-6 text-xs text-zinc-500 lg:ml-[244px]">
+    <footer className="border-t border-zinc-200 bg-white py-6 text-xs text-zinc-500 pb-24 lg:pb-6">
       <div className="mx-auto max-w-7xl space-y-3 px-4 text-center sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
@@ -35,7 +35,7 @@ export function Footer() {
         </div>
         <div className="mx-auto flex max-w-2xl items-start justify-center gap-2 border-t border-zinc-200 pt-3">
           <Info
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
             aria-hidden="true"
           />
           <p className="text-left leading-relaxed">{t("disclaimerNote")}</p>

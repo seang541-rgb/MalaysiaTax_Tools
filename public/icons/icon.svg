@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#18181b"/>
-  <text x="256" y="200" font-family="Arial,sans-serif" font-size="120" font-weight="bold" fill="white" text-anchor="middle">MY</text>
-  <text x="256" y="340" font-family="Arial,sans-serif" font-size="120" font-weight="bold" fill="#22c55e" text-anchor="middle">Tax</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#031535"/><g transform="translate(5 15)"><path fill="white" d="M0 32 9 5 16 1 27 11 39 1 46 5 54 32 41 25 38 14 27 24 15 14 13 26Z"/><path fill="#c5d1e6" d="M9 5 15 14 13 26ZM27 11 39 1 38 14 27 24Z"/></g></svg>

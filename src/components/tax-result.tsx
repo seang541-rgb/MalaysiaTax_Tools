@@ -48,7 +48,7 @@ export function TaxResult({ result, input }: TaxResultProps) {
   }
 
   return (
-    <Card role="region" aria-label={t("title")} aria-live="polite">
+    <Card className="tax-report" role="region" aria-label={t("title")} aria-live="polite">
       <CardHeader>
         <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
@@ -62,7 +62,7 @@ export function TaxResult({ result, input }: TaxResultProps) {
 
         <div className="space-y-1">
           <p className="text-sm font-medium mb-2">{t("bandBreakdown")}</p>
-          <div className="rounded-md border overflow-hidden">
+          <div className="rounded-md border overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-muted">
                 <tr>

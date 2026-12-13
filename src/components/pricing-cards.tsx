@@ -25,7 +25,7 @@ export function PricingCards({
             key={pack.id}
             className={`flex flex-col rounded-lg border bg-white p-5 shadow-sm ${
               recommended
-                ? "border-emerald-300 ring-2 ring-emerald-100"
+                ? "border-blue-300 ring-2 ring-blue-100"
                 : "border-zinc-200"
             }`}
           >
@@ -39,7 +39,7 @@ export function PricingCards({
                 </p>
               </div>
               {recommended && (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
                   {locale === "zh" ? "推荐" : locale === "ms" ? "Disyorkan" : "Recommended"}
                 </span>
               )}
@@ -50,7 +50,7 @@ export function PricingCards({
             <div className="mt-5 space-y-3 text-sm text-zinc-600">
               <div className="flex gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-blue-700"
                   aria-hidden="true"
                 />
                 <span>{locale === "zh" ? "适用于 AI 和高级计算工具" : locale === "ms" ? "Untuk AI dan alat lanjutan" : recommended ? "Credits stay visible before each paid tool." : "One-time credits for calculator workflows."}</span>
@@ -58,7 +58,7 @@ export function PricingCards({
               {recommended && (
                 <div className="flex gap-2">
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-blue-700"
                     aria-hidden="true"
                   />
                   <span>{locale === "zh" ? "无自动续费" : locale === "ms" ? "Tiada langganan" : "No subscription lock-in"}</span>

@@ -9,6 +9,14 @@
     "about": "关于"
   },
   "calculator": {
+    "family": "收入与家庭",
+    "free": "免费估算，无需注册",
+    "ask": "询问 AI 税务助手",
+    "example": "示例",
+    "kids": "18 岁以下子女",
+    "average": "每月约",
+    "less": "减少一名子女",
+    "more": "增加一名子女",
     "annualPcb": "全年已缴 PCB（EA 表）",
     "estimateNote": "居民个税估算 · 申报前请核对 HASiL 规定。",
     "assumptions": "按 12 个月、EPF 11%（最高 RM4,000）及 SOCSO/EIS RM350 估算。可在完整计算中输入实际金额。",
@@ -322,6 +330,8 @@
     "salesVsServiceDesc": "销售税针对应税商品的制造商和进口商。服务税针对指定服务。2025年7月起新增：租赁 8%（门槛 RM100万）、建筑 6%（RM150万）、金融服务 8%（RM100万）、非公民私立医疗 6%（RM150万）、私立教育 6%（无门槛）。住宅租赁和住宅建筑不征税。"
   },
   "nav2": {
+    "allTools": "税务工具",
+    "assistantShort": "AI 助手",
     "start": "首页",
     "tools": "工具",
     "wallet": "积分",
@@ -335,9 +345,10 @@
     "aiTax": "AI 助手",
     "blog": "税务指南",
     "property": "产业税",
-    "pricing": "收费"
+    "pricing": "积分价格"
   },
   "auth": {
+    "offline": "此预览未连接登录服务。",
     "signIn": "登录",
     "signOut": "登出",
     "createAccount": "注册账户",
@@ -366,7 +377,7 @@
     "close": "关闭"
   },
   "pricing": {
-    "title": "收费",
+    "title": "积分价格",
     "subtitle": "购买积分，用于 AI 税务助手和高级企业工具。",
     "checkoutNotice": "购买积分即表示您理解 MYTax 的计算和 AI 回答仅供参考，不能替代专业税务建议。完整条款见免责声明。",
     "buy": "购买积分",

@@ -84,7 +84,7 @@ describe("AiTaxWorkspace", () => {
     expect(screen.getByRole("complementary", { name: "税务背景" })).toBeInTheDocument();
     expect(screen.getByText("保留旧版填表感。")).toBeInTheDocument();
     expect(screen.getByText("纳税人类型")).toBeInTheDocument();
-    expect(screen.getByText("Sdn Bhd")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Sdn Bhd")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "套用背景" })).toBeInTheDocument();
   });
 });

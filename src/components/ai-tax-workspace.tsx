@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { BookOpenCheck, Calculator, Coins, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Sparkles } from "lucide-react";
 
 export function AiTaxWorkspace({
   title,
@@ -12,14 +12,13 @@ export function AiTaxWorkspace({
   promptTitle = "Try asking",
   promptNote = "Ask directly. The agent detects the tax area and asks follow-up questions only when details are missing.",
   contextPanelTitle = "Tax Context",
-  contextPanelNote = "Keep the old fill-in flow, but use it as supporting context for the chat.",
+  contextPanelNote = "Add optional details to your draft. Leave out identifying information.",
   contextApplyLabel = "Apply context",
   contextFields = [
     ["Taxpayer type", "Sdn Bhd / Individual"],
     ["Year of assessment", "YA 2026"],
     ["Income / revenue", "RM 0.00"],
     ["Reliefs or deductions", "Add item"],
-    ["Documents", "Upload / paste"],
   ],
   prompts,
   children,
@@ -38,105 +37,100 @@ export function AiTaxWorkspace({
   prompts: string[];
   children: ReactNode;
 }) {
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState("");
+  const context = contextFields
+    .filter(([key]) => values[key]?.trim())
+    .map(([key]) => key + " — " + values[key].trim())
+    .join("\n");
+  function prepare(text: string) {
+    const event = new CustomEvent("mytax:ai-prompt", {
+      detail: text,
+      cancelable: true,
+    });
+    setDraft(window.dispatchEvent(event) ? text : "");
+  }
   return (
-    <div className="min-h-[calc(100vh-4rem)] w-full overflow-x-hidden bg-[#f3f6f3] py-6 text-zinc-950 [--border:#d4ddd7] [--card-foreground:#18181b] [--card:#ffffff] [--muted-foreground:#52525b] [--muted:#f4f7f5] [--primary-foreground:#ffffff] [--primary:#047857]">
-      <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-        <section className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              MYTax Agent
-            </div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-950 md:text-4xl">
-              {title}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600 md:text-base">
-              {subtitle}
-            </p>
-          </div>
-          <div className="grid gap-2 text-xs text-zinc-600 sm:grid-cols-3 lg:min-w-[520px]">
-            <span className="inline-flex min-h-10 items-center gap-2 rounded-md border border-emerald-100 bg-white px-3 py-2">
-              <Coins className="h-4 w-4 text-primary" aria-hidden="true" />
-              {creditHint}
-            </span>
-            <span className="inline-flex min-h-10 items-center gap-2 rounded-md border border-emerald-100 bg-white px-3 py-2">
-              <BookOpenCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-              {contextHint}
-            </span>
-            <span className="inline-flex min-h-10 items-center gap-2 rounded-md border border-emerald-100 bg-white px-3 py-2">
-              <Calculator className="h-4 w-4 text-primary" aria-hidden="true" />
-              {toolHint}
-            </span>
-          </div>
-        </section>
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
-        <main className="min-w-0 space-y-4">
-          <div className="mb-4 space-y-3 rounded-lg border border-zinc-200 bg-[#f7faf8] p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-950">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+    <div className="space-y-6">
+      <section className="inner-banner">
+        <strong>MYTax / AI</strong>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
+        <small>{creditHint}</small>
+      </section>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="min-w-0 space-y-4">
+          <div className="space-y-3 rounded-xl border bg-card p-5">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Sparkles size={18} className="text-primary" />
               {promptTitle}
-            </div>
+            </h2>
             <div className="flex flex-wrap gap-2">
               {prompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => {
-                    window.dispatchEvent(
-                      new CustomEvent("mytax:ai-prompt", { detail: prompt })
-                    );
-                  }}
-                  className="min-h-9 rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-left text-xs font-medium text-zinc-600 transition-colors hover:border-primary/40 hover:bg-emerald-50 hover:text-zinc-950"
+                  onClick={() =>
+                    prepare([context, prompt].filter(Boolean).join("\n"))
+                  }
+                  className="rounded-lg bg-accent p-3 text-left text-sm text-accent-foreground hover:underline"
                 >
                   {prompt}
                 </button>
               ))}
             </div>
-            <p className="max-w-3xl text-xs leading-relaxed text-zinc-500">
-              {promptNote}
-            </p>
+            <p className="text-sm text-muted-foreground">{promptNote}</p>
+            {draft && (
+              <textarea
+                aria-label={promptTitle}
+                className="w-full rounded-lg border p-3"
+                rows={4}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            )}
           </div>
-
-          <div>{children}</div>
-        </main>
-
+          {children}
+        </section>
         <aside
           aria-labelledby="tax-context-heading"
-          className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm xl:sticky xl:top-24 xl:h-fit"
+          className="h-fit space-y-4 rounded-xl border bg-card p-5"
         >
-          <h2 id="tax-context-heading" className="text-xl font-bold text-zinc-950">
+          <h2 id="tax-context-heading" className="text-xl font-bold">
             {contextPanelTitle}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
-            {contextPanelNote}
-          </p>
-
-          <div className="mt-5 space-y-4">
-            {contextFields.map(([label, value]) => (
-              <div key={label} className="space-y-2">
-                <div className="text-xs font-semibold text-zinc-600">{label}</div>
-                <div
-                  className={
-                    label === "Reliefs or deductions" || label === "扣除 / 减免" || label === "Pelepasan / potongan"
-                      ? "min-h-11 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-medium text-amber-700"
-                      : "min-h-11 rounded-md border border-zinc-200 bg-[#f7faf8] px-3 py-2.5 text-sm font-medium text-zinc-900"
-                  }
-                >
-                  {value}
-                </div>
-              </div>
-            ))}
-          </div>
-
+          <p className="text-sm text-muted-foreground">{contextPanelNote}</p>
+          {contextFields.map(([key, example]) => (
+            <label key={key} className="block text-sm font-medium">
+              {key}
+              <input
+                className="mt-2 block w-full rounded-lg border p-3"
+                placeholder={example}
+                value={values[key] ?? ""}
+                onChange={(e) =>
+                  setValues({ ...values, [key]: e.target.value })
+                }
+              />
+            </label>
+          ))}
           <button
             type="button"
-            className="mt-5 min-h-10 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            disabled={!context}
+            onClick={() =>
+              prepare(
+                draft.startsWith(context)
+                  ? draft
+                  : [context, draft].filter(Boolean).join("\n"),
+              )
+            }
+            className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50"
           >
             {contextApplyLabel}
           </button>
+          <p className="text-xs text-muted-foreground">
+            {contextHint} · {toolHint}
+          </p>
         </aside>
-      </div>
       </div>
     </div>
   );

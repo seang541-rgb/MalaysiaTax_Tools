@@ -14,6 +14,7 @@ export default async function AccountPage({
   const { locale } = await params;
   const { reset_password: resetPassword } = await searchParams;
   const t = await getTranslations({ locale, namespace: "account" });
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) redirect(`/${locale}/pricing`);
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -31,7 +32,7 @@ export default async function AccountPage({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
+      <header className="inner-banner"><strong>MYTax</strong><h1>{t("title")}</h1></header>
       <section className="mt-6 rounded-lg border bg-card p-5">
         <p className="text-sm text-muted-foreground">{t("creditBalance")}</p>
         <p className="mt-2 text-4xl font-bold">{balance}</p>

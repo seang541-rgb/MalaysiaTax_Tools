@@ -27,27 +27,10 @@ export default async function PricingPage({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-stretch">
-        <div className="rounded-lg border border-emerald-100 bg-white p-6 shadow-sm md:p-8">
-          <p className="mb-3 text-sm font-medium text-emerald-700">
-            MYTax
-          </p>
-          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-zinc-950 md:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-zinc-600">
-            {t("subtitle")}
-          </p>
-        </div>
-        <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-zinc-500">Stripe Checkout</p>
-          <p className="mt-3 text-2xl font-semibold text-zinc-950">
-            {locale === "zh" ? "按需购买积分" : locale === "ms" ? "Pembelian sekali" : "One-time credits"}
-          </p>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
-            {t("freeNote")}
-          </p>
-        </div>
+      <section className="inner-banner">
+        <strong>MYTax / Stripe Checkout</strong>
+        <h1>{t("title")}</h1>
+        <p>{t("freeNote")}</p>
       </section>
       <PricingCards
         locale={locale}
@@ -57,7 +40,6 @@ export default async function PricingPage({
         disclaimerLabel={tFooter("disclaimer")}
       />
       <PricingTrustPanel locale={locale} />
-
     </div>
   );
 }

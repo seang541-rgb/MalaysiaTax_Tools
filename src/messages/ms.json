@@ -9,6 +9,14 @@
     "about": "Tentang"
   },
   "calculator": {
+    "family": "Pendapatan & keluarga",
+    "free": "Anggaran percuma tanpa pendaftaran",
+    "ask": "Tanya pembantu cukai AI",
+    "example": "Contoh",
+    "kids": "Anak bawah 18 tahun",
+    "average": "Purata sebulan",
+    "less": "Kurangkan seorang anak",
+    "more": "Tambah seorang anak",
     "annualPcb": "Jumlah PCB dibayar (Borang EA)",
     "estimateNote": "Anggaran pemastautin · semak dengan HASiL sebelum memfailkan.",
     "assumptions": "Anggaran 12 bulan, KWSP 11% hingga RM4,000 dan PERKESO/SIP RM350. Gunakan mod penuh untuk amaun sebenar.",
@@ -463,6 +471,8 @@
     "disclaimer": "Kadar, tempoh dan syarat insentif berubah dengan setiap Belanjawan dan berbeza mengikut projek. Ini hanya titik permulaan — berunding dengan MIDA/MDEC atau penasihat cukai berlesen sebelum menetapkan struktur pelaburan."
   },
   "nav2": {
+    "allTools": "Alat cukai",
+    "assistantShort": "AI",
     "start": "Utama",
     "tools": "Alat",
     "wallet": "Kredit",
@@ -479,6 +489,7 @@
     "pricing": "Harga"
   },
   "auth": {
+    "offline": "Log masuk tidak tersedia dalam pratonton ini.",
     "signIn": "Log masuk",
     "signOut": "Log keluar",
     "createAccount": "Daftar akaun",

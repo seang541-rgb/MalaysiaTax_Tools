@@ -52,7 +52,7 @@ export function ReliefSelector({
   const definitions = getReliefDefinitions(yearOfAssessment);
   const groups = groupByCategory(definitions);
   const [openCategories, setOpenCategories] = useState<Set<string>>(
-    new Set(["personal"])
+    new Set(["personal"]),
   );
 
   function toggleCategory(cat: string) {
@@ -83,7 +83,7 @@ export function ReliefSelector({
   function updateAmount(reliefId: string, value: string, maxAmount: number) {
     const num = Math.max(0, Math.min(parseFloat(value) || 0, maxAmount));
     onClaimsChange(
-      claims.map((c) => (c.reliefId === reliefId ? { ...c, amount: num } : c))
+      claims.map((c) => (c.reliefId === reliefId ? { ...c, amount: num } : c)),
     );
   }
 
@@ -141,11 +141,58 @@ export function ReliefSelector({
                         htmlFor={def.id}
                         className="min-w-32 flex-1 flex-wrap cursor-pointer text-sm"
                       >
-                        {t(yearOfAssessment === 2026 && ["ev_charging","childcare_fees","life_insurance","housing_loan_interest"].includes(def.id) ? def.id + "26" : def.id)}
+                        {t(
+                          yearOfAssessment === 2026 &&
+                            [
+                              "ev_charging",
+                              "childcare_fees",
+                              "life_insurance",
+                              "housing_loan_interest",
+                            ].includes(def.id)
+                            ? def.id + "26"
+                            : def.id,
+                        )}
                         <span className="ml-2 text-xs text-muted-foreground">
                           ({tCommon("max")} RM{def.maxAmount.toLocaleString()})
                         </span>
                       </Label>
+                      {checked && def.id === "child_under_18" && (
+                        <div className="stepper">
+                          <button
+                            type="button"
+                            aria-label={tCalc("less")}
+                            onClick={() => {
+                              const index = claims.findIndex(
+                                (c) => c.reliefId === def.id,
+                              );
+                              onClaimsChange(
+                                claims.filter((_, i) => i !== index),
+                              );
+                            }}
+                          >
+                            −
+                          </button>
+                          <output>
+                            {claims.filter((c) => c.reliefId === def.id).length}
+                          </output>
+                          <button
+                            type="button"
+                            aria-label={tCalc("more")}
+                            disabled={
+                              claims.filter((c) => c.reliefId === def.id)
+                                .length >= 50
+                            }
+                            onClick={() =>
+                              onClaimsChange([
+                                ...claims,
+                                { reliefId: def.id, amount: def.maxAmount },
+                              ])
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
                       {checked && (
                         <div className="relative w-32">
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -162,7 +209,7 @@ export function ReliefSelector({
                               updateAmount(
                                 def.id,
                                 e.target.value,
-                                def.maxAmount
+                                def.maxAmount,
                               )
                             }
                           />

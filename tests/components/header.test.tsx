@@ -1,10 +1,14 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/header";
 
 const navLabels: Record<string, string> = {
-  start: "Home", tools: "Tools", wallet: "Credits",
+  assistantShort: "AI",
+  allTools: "Tax tools",
+  start: "Home",
+  tools: "Tools",
+  wallet: "Credits",
   personalTax: "Personal Tax",
   corporateTax: "Corporate Tax",
   batchPcb: "Employer / PCB",
@@ -34,7 +38,14 @@ vi.mock("@/i18n/navigation", () => ({
     className?: string;
     onClick?: () => void;
   }) => (
-    <a href={href} className={className} onClick={onClick}>
+    <a
+      href={href}
+      className={className}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.();
+      }}
+    >
       {children}
     </a>
   ),
@@ -58,35 +69,33 @@ vi.mock("@/components/locale-switcher", () => ({
 }));
 
 describe("Header", () => {
-  it("renders the approved v2 grouped desktop sidebar", () => {
+  it("opens the additional tools from the header", () => {
     render(<Header />);
-
-    expect(screen.getByText("START")).toBeInTheDocument();
-    expect(screen.getByText("CALCULATE")).toBeInTheDocument();
-    expect(screen.getByText("MANAGE")).toBeInTheDocument();
-    expect(screen.getByText("Malaysia tax workspace")).toBeInTheDocument();
+    const desktop = within(screen.getByRole("navigation", { name: "MYTax" }));
+    expect(desktop.getByRole("link", { name: "AI Assistant" })).toHaveAttribute(
+      "href",
+      "/ai-tax",
+    );
     expect(screen.getByText("EN 中文 BM")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Sign in" }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Workspace/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: /Corporate Tax/i })).toHaveAttribute("href", "/corporate");
-    expect(
-      screen
-        .getAllByRole("link", { name: /Credits/i })
-        .some((link) => link.getAttribute("href") === "/pricing"),
-    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tax tools" }));
+    const link = screen.getByRole("link", { name: "Corporate Tax" });
+    expect(link).toHaveAttribute("href", "/corporate");
+    fireEvent.click(link);
+    expect(screen.queryByText("Corporate Tax")).not.toBeInTheDocument();
   });
-
-  it("keeps mobile workflow navigation available", () => {
+  it("keeps mobile navigation available", () => {
     render(<Header />);
-
-    expect(screen.getByRole("navigation", { name: "Mobile workflow" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "AI" })).toHaveAttribute("href", "/ai-tax");
-    expect(screen.getByRole("link", { name: "Tools" })).toHaveAttribute("href", "/#tools");
-    expect(
-      screen
-        .getAllByRole("link", { name: "Credits" })
-        .some((link) => link.getAttribute("href") === "/pricing"),
-    ).toBe(true);
+    const mobile = within(
+      screen.getByRole("navigation", { name: "Mobile workflow" }),
+    );
+    for (const [name, href] of Object.entries({
+      Home: "/",
+      AI: "/ai-tax",
+      Tools: "/#tools",
+      Credits: "/pricing",
+    })) {
+      expect(mobile.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
   });
 });

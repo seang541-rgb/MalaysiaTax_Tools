@@ -1,3 +1,4 @@
+import "../brand.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <div className="flex min-h-screen flex-col bg-[#f3f6f3] text-zinc-950 [--accent:#e8f5ee] [--accent-foreground:#064e3b] [--background:#f3f6f3] [--border:#d5ddd8] [--card:#ffffff] [--card-foreground:#18181b] [--foreground:#18181b] [--input:#d5ddd8] [--muted:#f4f7f5] [--muted-foreground:#52635d] [--popover:#ffffff] [--popover-foreground:#18181b] [--primary:#047857] [--primary-foreground:#ffffff] [--ring:#047857] [--secondary:#eef7f2] [--secondary-foreground:#15372d]">
+      <div className="mytax flex min-h-screen flex-col">
         <GoogleAnalytics />
         <ServiceWorkerRegister />
         <a
@@ -36,7 +37,7 @@ export default async function LocaleLayout({
         <Header />
         <main
           id="main-content"
-          className="w-full flex-1 px-4 pb-28 pt-8 sm:px-6 lg:pb-10 lg:pl-[284px] lg:pr-10 lg:pt-9"
+          className="app-main flex-1"
         >
           {children}
         </main>

@@ -61,7 +61,8 @@ export function TaxChat() {
       const prompt = (event as CustomEvent<unknown>).detail;
       if (typeof prompt !== "string" || !prompt.trim()) return;
 
-      setInput(prompt);
+      event.preventDefault();
+      setInput(previous => previous && !prompt.includes(previous) && !previous.includes(prompt) ? prompt+"\n"+previous : previous.includes(prompt) ? previous : prompt);
       queueMicrotask(() => inputRef.current?.focus());
     };
 

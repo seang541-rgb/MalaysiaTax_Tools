@@ -101,7 +101,7 @@ export function AuthButton() {
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase) { setError(t("offline")); return; }
 
     const nextEmail = formEmail.trim();
     if (!nextEmail) {
@@ -218,7 +218,7 @@ export function AuthButton() {
           aria-modal="true"
           aria-labelledby="auth-dialog-title"
         >
-          <div className="w-full max-w-sm rounded-lg border bg-card p-5 text-card-foreground shadow-lg">
+          <div className="auth-box w-full max-w-sm rounded-xl bg-card p-6 text-card-foreground shadow-lg">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 id="auth-dialog-title" className="text-base font-semibold">
                 {mode === "signIn"
@@ -238,6 +238,7 @@ export function AuthButton() {
             </div>
 
             <form className="space-y-4" onSubmit={submitAuth}>
+              {!supabase && <p className="text-sm text-muted-foreground">{t("offline")}</p>}
               {mode === "forgotPassword" ? (
                 <p className="text-sm text-muted-foreground">
                   {t("resetPasswordDesc")}
