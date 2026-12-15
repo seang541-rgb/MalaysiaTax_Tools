@@ -2,9 +2,10 @@ import { describe, it, expect } from "vitest";
 import { nextOccurrences } from "../../src/lib/tax-deadlines";
 
 describe("nextOccurrences", () => {
-  it("returns all four deadlines sorted soonest first", () => {
+  it("excludes unconfirmed 2027 e-filing dates and sorts remaining dates", () => {
     const r = nextOccurrences(new Date(2026, 5, 13)); // 13 Jun 2026
-    expect(r).toHaveLength(4);
+    expect(r).toHaveLength(3);
+ expect(r.some(x=>x.efiling&&x.date.getFullYear()===2027)).toBe(false);
     for (let i = 1; i < r.length; i++) {
       expect(r[i].daysRemaining).toBeGreaterThanOrEqual(r[i - 1].daysRemaining);
     }

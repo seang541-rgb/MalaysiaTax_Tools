@@ -74,6 +74,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
   "e-invoice": {
     verified: "2026-06",
     sources: [
+      {label:"ClearTax · September 2026 (secondary)",url:"https://www.cleartax.com/my/en/e-invoicing-malaysia"},
       { label: "LHDN e-Invoice", url: "https://www.hasil.gov.my/en/e-invoice/" },
     ],
   },
@@ -81,7 +82,7 @@ export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
     verified: "2026-06",
     sources: [
       {
-        label: "LHDN — RPGT Rates",
+        label:"PwC · Withholding by acquirer",url:"https://www.pwc.com/my/en/publications/mtb/real-property-gains-tax.html"},{label: "LHDN — RPGT Rates",
         url: "https://www.hasil.gov.my/en/rpgt/real-property-gains-tax-rpgt-rates/",
       },
     ],

@@ -24,11 +24,11 @@
 export type RpgtDisposerType = "citizen_pr" | "company" | "foreigner";
 
 export interface RpgtInput {
-  disposalPrice: number;       // selling price
-  acquisitionPrice: number;    // original purchase price
-  allowableExpenses: number;   // legal fees, agent commission, renovation, etc.
+  disposalPrice: number; // selling price
+  acquisitionPrice: number; // original purchase price
+  allowableExpenses: number; // legal fees, agent commission, renovation, etc.
   disposerType: RpgtDisposerType;
-  holdingYears: number;        // years between acquisition and disposal (may be fractional)
+  holdingYears: number; // years between acquisition and disposal (may be fractional)
   onceInLifetimeExemption?: boolean; // private residence, individuals only
 }
 
@@ -36,12 +36,12 @@ export interface RpgtResult {
   disposalPrice: number;
   acquisitionPrice: number;
   allowableExpenses: number;
-  chargeableGain: number;       // before exemption (floored at 0)
-  scheduleExemption: number;    // RM10k / 10% rule (individuals)
+  chargeableGain: number; // before exemption (floored at 0)
+  scheduleExemption: number; // RM10k / 10% rule (individuals)
   onceInLifetimeApplied: boolean;
-  netChargeableGain: number;    // after exemptions
-  rate: number;                 // percentage applied
-  holdingBracket: string;       // i18n key suffix: within3 | year4 | year5 | year6plus
+  netChargeableGain: number; // after exemptions
+  rate: number; // percentage applied
+  holdingBracket: string; // i18n key suffix: within3 | year4 | year5 | year6plus
   rpgtPayable: number;
 }
 
@@ -86,14 +86,16 @@ export function calculateRpgt(input: RpgtInput): RpgtResult {
 
   const chargeableGain = Math.max(
     0,
-    disposalPrice - acquisitionPrice - allowableExpenses
+    disposalPrice - acquisitionPrice - allowableExpenses,
   );
 
   const isIndividual = input.disposerType !== "company";
 
   // Once-in-a-lifetime full exemption (private residence, individuals only)
   const onceInLifetimeApplied =
-    !!input.onceInLifetimeExemption && isIndividual && chargeableGain > 0;
+    !!input.onceInLifetimeExemption &&
+    input.disposerType === "citizen_pr" &&
+    chargeableGain > 0;
 
   // Schedule 4 exemption: greater of RM10,000 or 10% of gain (individuals only)
   const scheduleExemption =
@@ -119,5 +121,38 @@ export function calculateRpgt(input: RpgtInput): RpgtResult {
     rate: rule.rate * 100,
     holdingBracket: rule.bracket,
     rpgtPayable,
+  };
+}
+
+// RPGTA s21B, standard cash/part-cash purchases. The disposal price is
+// the buyer's consideration, never the seller's historic acquisition cost.
+export function buyerRetention(
+  type: RpgtDisposerType,
+  years: number,
+  price: number,
+  cash: number,
+  notifiedTax?: number,
+) {
+  if (
+    ![years, price, cash, notifiedTax ?? 0].every(
+      (n) => Number.isFinite(n) && n >= 0,
+    ) ||
+    years === 0 ||
+    price === 0 ||
+    cash > price
+  )
+    throw new RangeError("Invalid purchase terms");
+  const percent =
+    type === "foreigner" ? 7 : type === "company" && years <= 3 ? 5 : 3;
+  const cents = (n: number) => Math.round(n * 100);
+  const ceiling = Math.round((cents(price) * percent) / 100);
+  return {
+    percent,
+    amount:
+      Math.min(
+        cents(cash),
+        ceiling,
+        notifiedTax === undefined ? Infinity : cents(notifiedTax),
+      ) / 100,
   };
 }

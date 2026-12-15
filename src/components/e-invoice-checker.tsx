@@ -8,14 +8,22 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CreditChargeButton } from "@/components/credit-charge-button";
-import { checkEInvoicePhase } from "@/engine/e-invoice";
-import { CheckCircle2, AlertTriangle, CalendarClock, FileText } from "lucide-react";
+import {
+  checkEInvoicePhase,
+  EINVOICE_EXEMPTION_THRESHOLD,
+} from "@/engine/e-invoice";
+import {
+  CheckCircle2,
+  AlertTriangle,
+  CalendarClock,
+  FileText,
+} from "lucide-react";
 import { SourceNote } from "./source-note";
 
 function formatDate(iso: string, locale: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString(
     locale === "zh" ? "zh-CN" : locale === "ms" ? "ms-MY" : "en-MY",
-    { year: "numeric", month: "long", day: "numeric" }
+    { year: "numeric", month: "long", day: "numeric" },
   );
 }
 
@@ -24,12 +32,25 @@ export function EInvoiceChecker() {
   const locale = useLocale();
   const [annualRevenue, setAnnualRevenue] = useState(0);
   const [chargedInputKey, setChargedInputKey] = useState<string | null>(null);
-  const inputKey = JSON.stringify({ annualRevenue });
+  const c = useTranslations("checks");
+  const [group, setGroup] = useState<"yes" | "no" | "">("");
+  const [newEntrant, setNew] = useState(false);
+  const small =
+    annualRevenue > 0 && annualRevenue < EINVOICE_EXEMPTION_THRESHOLD;
+  const inputKey = JSON.stringify({
+    annualRevenue,
+    group: small ? group : null,
+    newEntrant,
+  });
 
   const result = useMemo(() => {
     if (annualRevenue <= 0) return null;
-    return checkEInvoicePhase({ annualRevenue });
-  }, [annualRevenue]);
+    return checkEInvoicePhase({
+      annualRevenue,
+      groupException: group,
+      newEntrant,
+    });
+  }, [annualRevenue, group, newEntrant]);
 
   const today = new Date();
   const isAlreadyMandatory =
@@ -56,17 +77,48 @@ export function EInvoiceChecker() {
               id="einvoice-revenue"
               type="number"
               min="0"
-              step="100000"
+              step=".01"
               className="pl-12 text-lg h-12"
               value={annualRevenue || ""}
-              onChange={(e) => setAnnualRevenue(parseFloat(e.target.value) || 0)}
+              onChange={(e) =>
+                setAnnualRevenue(parseFloat(e.target.value) || 0)
+              }
             />
           </div>
           <p className="text-xs text-muted-foreground">{t("revenueBasis")}</p>
+          <label className="block text-sm">
+            <input
+              type="checkbox"
+              checked={newEntrant}
+              onChange={(e) => setNew(e.target.checked)}
+            />{" "}
+            {c("entrant")}
+          </label>
+          {small && (
+            <label className="block text-sm">
+              {c("group")}
+              <select
+                className="mt-2 block rounded border bg-background p-2 text-base"
+                value={group}
+                onChange={(e) => setGroup(e.target.value as typeof group)}
+              >
+                {["", "yes", "no"].map((v) => (
+                  <option key={v} value={v}>
+                    {c(v || "unknown")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {result?.review && (
+            <p role="status" className="rounded-lg border p-3 text-sm">
+              {c("reviewInvoice")}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-3">
             <CreditChargeButton
               feature="einvoice_check"
-              disabled={!result}
+              disabled={!result || result.review}
               size="sm"
               requestSummary={{ annualRevenue }}
               onCharged={() => setChargedInputKey(inputKey)}
@@ -78,6 +130,8 @@ export function EInvoiceChecker() {
               variant="outline"
               onClick={() => {
                 setAnnualRevenue(0);
+                setGroup("");
+                setNew(false);
                 setChargedInputKey(null);
               }}
             >
@@ -87,7 +141,7 @@ export function EInvoiceChecker() {
         </CardContent>
       </Card>
 
-      {result && chargedInputKey === inputKey && (
+      {result && !result.review && chargedInputKey === inputKey && (
         <>
           <Separator />
           <Card role="region" aria-live="polite">
@@ -137,7 +191,9 @@ export function EInvoiceChecker() {
                     <div className="rounded-md p-4 bg-muted border flex gap-3">
                       <CalendarClock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                       <div className="text-sm">
-                        <p className="font-semibold mb-1">{t("relaxationTitle")}</p>
+                        <p className="font-semibold mb-1">
+                          {t("relaxationTitle")}
+                        </p>
                         <p className="text-muted-foreground">
                           {t("relaxationDesc", {
                             date: formatDate(result.relaxationEnd!, locale),
@@ -195,22 +251,22 @@ export function EInvoiceChecker() {
                 </tr>
                 <tr className="border-t">
                   <td className="px-3 py-2">2</td>
-                  <td className="px-3 py-2">RM25M – RM100M</td>
+                  <td className="px-3 py-2">&gt; RM25M – RM100M</td>
                   <td className="px-3 py-2">1 Jan 2025</td>
                 </tr>
                 <tr className="border-t">
                   <td className="px-3 py-2">3</td>
-                  <td className="px-3 py-2">RM5M – RM25M</td>
+                  <td className="px-3 py-2">&gt; RM5M – RM25M</td>
                   <td className="px-3 py-2">1 Jul 2025</td>
                 </tr>
                 <tr className="border-t">
                   <td className="px-3 py-2">4</td>
-                  <td className="px-3 py-2">RM1M – RM5M</td>
+                  <td className="px-3 py-2">RM3M – RM5M</td>
                   <td className="px-3 py-2">1 Jan 2026</td>
                 </tr>
                 <tr className="border-t bg-muted/50">
                   <td className="px-3 py-2">—</td>
-                  <td className="px-3 py-2">≤ RM1M</td>
+                  <td className="px-3 py-2">&lt; RM3M</td>
                   <td className="px-3 py-2">{t("exemptShort")}</td>
                 </tr>
               </tbody>

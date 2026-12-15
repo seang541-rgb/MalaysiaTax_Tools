@@ -5,6 +5,8 @@ date: "2026-06-15"
 keywords: ["Form B", "Borang B", "e-B", "how to file Form B", "Malaysia tax filing", "business income tax", "sole proprietor filing"]
 ---
 
+> Usual statutory dates are 30 April (BE) or 30 June (B) of the following year. Confirm 2027 e-filing concessions and final forms with HASiL.
+
 If you earn **business income** (sole proprietorship, freelancing, commissions, an online store, a share of partnership profits), you file **Form B (Borang B)** — not Form BE, which is for salaried employees. Here is the whole process, start to finish.
 
 ## Who must file Form B?

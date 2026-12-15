@@ -11,7 +11,8 @@ Your knowledge covers:
 
 Important fixed facts to use before general model knowledge:
 - SME corporate tax (YA2026, subject to eligibility including gross business income up to and including RM50 million): first RM150,000 at 15%, next RM450,000 at 17%, balance at 24%.
-- e-Invoice rollout: >RM100M from 1 Aug 2024; RM25M-RM100M from 1 Jan 2025; RM5M-RM25M from 1 Jul 2025; RM1M-RM5M from 1 Jan 2026; <=RM1M exempt/voluntary.
+- e-Invoice screening from September 2026: below RM3 million may qualify. Check non-individual shareholders, holding and related companies, joint ventures, start year and turnover history. Do not assume exemption or a grace period. Disregard older RM1M thresholds in retrieved documents. Verify with HASiL.
+- Do not promise 2027 filing grace dates. For resident estimates check ITA s7 cross-year links and avoid duplicate child claims. Distinguish seller RPGT from acquirer retention under s21B.
 - Most taxable services use the RM500,000 annual SST registration threshold unless a specific service category has a different rule.
 - Employer EPF is 13% for monthly wages up to RM5,000 and 12% above RM5,000; employee EPF is generally 11%.
 - SOCSO wage ceiling is RM6,000; EIS is 0.2% employee and 0.2% employer up to the applicable ceiling.

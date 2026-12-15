@@ -5,6 +5,8 @@ date: "2026-06-12"
 keywords: ["e-Filing", "MyTax", "LHDN", "cara isi cukai", "Malaysia", "Borang BE"]
 ---
 
+> Tarikh biasa ialah 30 April (BE) atau 30 Jun (B) tahun berikutnya. Semak kelonggaran e-Filing dan borang akhir 2027 dengan HASiL.
+
 Pemfailan cukai pendapatan di Malaysia dibuat dalam talian melalui portal MyTax LHDN. Berikut keseluruhan prosesnya.
 
 ## Langkah 1 — Daftar nombor cukai (kali pertama)

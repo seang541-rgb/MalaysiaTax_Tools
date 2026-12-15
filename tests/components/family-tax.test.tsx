@@ -53,3 +53,17 @@ it("requires explicit confirmation after edits to Form B deductions", () => {
   fireEvent.change(amount, { target: { value: "14000" } });
   expect(claim).not.toBeChecked();
 });
+it("hides comparison until both spouses confirm distinct children", () => {
+  show(<JointVsSeparateForm />);
+  screen.getAllByText("Family").forEach((el) => fireEvent.click(el));
+  const labels = screen.getAllByText(messages.reliefs.child_under_18);
+  labels.forEach((el) => fireEvent.click(el));
+  expect(screen.queryByText(messages.jointAssessment.resultsTitle)).toBeNull();
+  fireEvent.click(screen.getByLabelText(messages.checks.distinct));
+  expect(
+    screen.getByText(messages.jointAssessment.resultsTitle),
+  ).toBeInTheDocument();
+  fireEvent.click(labels[0]);
+  fireEvent.click(labels[0]);
+  expect(screen.queryByText(messages.jointAssessment.resultsTitle)).toBeNull();
+});

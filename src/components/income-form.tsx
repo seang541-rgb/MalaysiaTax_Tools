@@ -26,6 +26,8 @@ import { IncomeInput, TaxCalculationInput, ReliefClaim } from "@/engine/types";
 import { calculatePersonalTax } from "@/engine/personal";
 import { ReliefSelector } from "./relief-selector";
 import { TaxResult } from "./tax-result";
+import { ResidenceScreen } from "./residence-screen";
+import { blankStay, screenResidence } from "@/engine/residence";
 import { TaxExplanation } from "./tax-explanation";
 
 function emptyIncome(): IncomeInput {
@@ -42,6 +44,13 @@ function emptyIncome(): IncomeInput {
 export function IncomeForm() {
   const t = useTranslations("calculator");
   const [year, setYear] = useState(2026);
+  const [stay, setStay] = useState(blankStay);
+  const status = screenResidence(stay, year);
+  const canEstimate = status === "assumed" || status.startsWith("resident");
+  const check = useTranslations("checks");
+  const screening = (
+    <ResidenceScreen year={year} value={stay} onChange={setStay} />
+  );
   const [annual, setAnnual] = useState(true);
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<"simple" | "advanced">("simple");
@@ -208,6 +217,7 @@ export function IncomeForm() {
   }
 
   function handleReset() {
+    setStay(blankStay);
     setSalary("");
     setExample(false);
     setFullStarted(false);
@@ -335,6 +345,7 @@ export function IncomeForm() {
         onChange={(event) => {
           if ((fullStarted || expense > 0) && !window.confirm(t("switchYear")))
             return;
+          setStay(blankStay);
           setYear(Number(event.target.value));
           setExpense(0);
           setReliefClaims([{ reliefId: "individual", amount: 9000 }]);
@@ -352,18 +363,24 @@ export function IncomeForm() {
         <section className="estimator">
           <div className="skyline">
             {yearPicker}
-            <h1>{t("estimatedAnnualTax")}</h1>
-            <div
-              className="money"
-              aria-live="polite"
-              data-length={format(amount).length}
-            >
-              <small>RM</small>
-              <strong key={amount}>{format(amount)}</strong>
-            </div>
-            <p>
-              {t("average")} RM {format(amount / 12)}
-            </p>
+            {canEstimate ? (
+              <>
+                <h1>{t("estimatedAnnualTax")}</h1>
+                <div
+                  className="money"
+                  aria-live="polite"
+                  data-length={format(amount).length}
+                >
+                  <small>RM</small>
+                  <strong key={amount}>{format(amount)}</strong>
+                </div>
+                <p>
+                  {t("average")} RM {format(amount / 12)}
+                </p>
+              </>
+            ) : (
+              <h1>{check(status)}</h1>
+            )}
           </div>
           <div className="quick">
             <div className="quick-inner">
@@ -469,37 +486,40 @@ export function IncomeForm() {
                   </button>
                 </div>
               </div>
-              <QuickSettlement
-                example={example}
-                input={simpleInput}
-                result={simpleResult}
-                pcb={pcbEntered ? String(annualPaid) : ""}
-                bonus={bonus}
-                expense={expense}
-                onPcb={(value) => {
-                  setPcbEntered(value !== "");
-                  setAnnual(true);
-                  setMonthlyPcb(Number(value));
-                }}
-                onBonus={(value) => {
-                  setBonus(value);
-                  setIncome((prev) => ({ ...prev, commission: value }));
-                }}
-                onExpense={(value) => {
-                  setExpense(value);
-                  setReliefClaims((prev) => [
-                    ...prev.filter((c) => c.reliefId !== "lifestyle"),
-                    ...(value
-                      ? [
-                          {
-                            reliefId: "lifestyle",
-                            amount: Math.min(value, lifestyleCap),
-                          },
-                        ]
-                      : []),
-                  ]);
-                }}
-              />
+              {screening}
+              {canEstimate && (
+                <QuickSettlement
+                  example={example}
+                  input={simpleInput}
+                  result={simpleResult}
+                  pcb={pcbEntered ? String(annualPaid) : ""}
+                  bonus={bonus}
+                  expense={expense}
+                  onPcb={(value) => {
+                    setPcbEntered(value !== "");
+                    setAnnual(true);
+                    setMonthlyPcb(Number(value));
+                  }}
+                  onBonus={(value) => {
+                    setBonus(value);
+                    setIncome((prev) => ({ ...prev, commission: value }));
+                  }}
+                  onExpense={(value) => {
+                    setExpense(value);
+                    setReliefClaims((prev) => [
+                      ...prev.filter((c) => c.reliefId !== "lifestyle"),
+                      ...(value
+                        ? [
+                            {
+                              reliefId: "lifestyle",
+                              amount: Math.min(value, lifestyleCap),
+                            },
+                          ]
+                        : []),
+                    ]);
+                  }}
+                />
+              )}
               <button className="full-button" type="button" onClick={openFull}>
                 {t("advancedMode")}
                 <ArrowRight />
@@ -543,10 +563,13 @@ export function IncomeForm() {
                 {t("reset")}
               </Button>
             </div>
+            {screening}
             <a
               href="#tax-summary"
               className="sticky block top-16 z-10 rounded-xl border bg-card p-3 text-sm font-medium shadow-sm print:hidden"
-              style={{ display: advancedResult ? "block" : "none" }}
+              style={{
+                display: canEstimate && advancedResult ? "block" : "none",
+              }}
             >
               {t("estimatedAnnualTax")} · RM{" "}
               {format(advancedResult?.taxAfterRebateAndZakat ?? 0)} ↓
@@ -693,7 +716,7 @@ export function IncomeForm() {
           </>
         )}
 
-        {currentResult && (
+        {canEstimate && currentResult && (
           <>
             <Separator />
             <div id="tax-summary" className="scroll-mt-36">
@@ -703,7 +726,7 @@ export function IncomeForm() {
         )}
 
         <Separator />
-        <TaxExplanation />
+        {canEstimate && <TaxExplanation />}
       </div>
     </div>
   );

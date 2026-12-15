@@ -5,6 +5,8 @@ date: "2026-06-15"
 keywords: ["Borang B", "Form B", "e-B", "cara isi Borang B", "cukai Malaysia", "cukai pendapatan perniagaan", "pemilik tunggal"]
 ---
 
+> Tarikh biasa ialah 30 April (BE) atau 30 Jun (B) tahun berikutnya. Semak kelonggaran e-Filing dan borang akhir 2027 dengan HASiL.
+
 Kalau anda ada **pendapatan perniagaan** (perniagaan milikan tunggal, kerja bebas, komisen, kedai online, bahagian untung perkongsian), anda isi **Borang B** — bukan Borang BE yang untuk pekerja bergaji. Ini prosesnya dari mula hingga akhir.
 
 ## Siapa wajib isi Borang B?

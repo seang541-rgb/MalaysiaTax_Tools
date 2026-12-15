@@ -113,6 +113,7 @@ it("keeps both children's reliefs and individual dividend thresholds in joint es
   profile.income.dividend = 90000;
   const { joint } = compareJointVsSeparate({
     yearOfAssessment: 2026,
+    distinctChildren:true,
     spouse1: profile,
     spouse2: profile,
   });

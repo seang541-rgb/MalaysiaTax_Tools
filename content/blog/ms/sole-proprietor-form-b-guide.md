@@ -5,6 +5,8 @@ date: "2026-06-12"
 keywords: ["cukai milikan tunggal", "Borang B", "pendapatan perniagaan", "Malaysia", "cukai pekerja bebas"]
 ---
 
+> Tarikh biasa ialah 30 April (BE) atau 30 Jun (B) tahun berikutnya. Semak kelonggaran e-Filing dan borang akhir 2027 dengan HASiL.
+
 Jika anda mengendalikan perusahaan (milikan tunggal) atau bekerja bebas, keuntungan perniagaan anda dicukai sebagai **pendapatan peribadi** — bukan pada kadar korporat 24%. Begini caranya.
 
 ## Anda failkan Borang B, bukan Borang C

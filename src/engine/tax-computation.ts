@@ -51,6 +51,7 @@ export interface TaxComputationInput {
   isSme: boolean;
   paidUpCapital: number;
   annualRevenue: number;
+  residentAndIncorporated?:boolean;
   isSubsidiaryOfLargeCompany?: boolean;
   foreignOwnershipOver20Pct?: boolean;
 }
@@ -146,6 +147,7 @@ export function calculateTaxComputation(
     isSme: input.isSme,
     paidUpCapital: input.paidUpCapital,
     annualRevenue: input.annualRevenue,
+    residentAndIncorporated:input.residentAndIncorporated,
     isSubsidiaryOfLargeCompany: input.isSubsidiaryOfLargeCompany,
     foreignOwnershipOver20Pct: input.foreignOwnershipOver20Pct,
   });

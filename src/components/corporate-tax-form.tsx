@@ -1,10 +1,11 @@
 "use client";
 
+import { CompanyCheck, emptyCompany, qualify } from "./company-check";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CreditChargeButton } from "@/components/credit-charge-button";
@@ -25,43 +26,32 @@ export function CorporateTaxForm() {
   const t = useTranslations("corporate");
 
   const [chargeableIncome, setChargeableIncome] = useState(0);
+  const [company, setCompany] = useState(emptyCompany);
   const [isSme, setIsSme] = useState(true);
-  const [paidUpCapital, setPaidUpCapital] = useState(500000);
-  const [annualRevenue, setAnnualRevenue] = useState(5000000);
-  const [isSubsidiary, setIsSubsidiary] = useState(false);
-  const [foreignOwned, setForeignOwned] = useState(false);
   const [chargedInputKey, setChargedInputKey] = useState<string | null>(null);
 
   const inputKey = JSON.stringify({
     chargeableIncome,
     isSme,
-    paidUpCapital,
-    annualRevenue,
-    isSubsidiary,
-    foreignOwned,
+    company: isSme ? company : null,
   });
-
   const result = useMemo(() => {
-    if (chargeableIncome <= 0) return null;
+    const facts = isSme
+      ? qualify(company)
+      : { paidUpCapital: 0, annualRevenue: 0 };
+    if (!facts || chargeableIncome <= 0) return null;
     const input: CorporateTaxInput = {
-      yearOfAssessment: YEAR_OF_ASSESSMENT,
+      ...facts,
       chargeableIncome,
+      yearOfAssessment: YEAR_OF_ASSESSMENT,
       isSme,
-      paidUpCapital,
-      annualRevenue,
-      isSubsidiaryOfLargeCompany: isSubsidiary,
-      foreignOwnershipOver20Pct: foreignOwned,
     };
     return calculateCorporateTax(input);
-  }, [chargeableIncome, isSme, paidUpCapital, annualRevenue, isSubsidiary, foreignOwned]);
-
+  }, [chargeableIncome, company, isSme]);
   function handleReset() {
     setChargeableIncome(0);
     setIsSme(true);
-    setPaidUpCapital(500000);
-    setAnnualRevenue(5000000);
-    setIsSubsidiary(false);
-    setForeignOwned(false);
+    setCompany(emptyCompany);
     setChargedInputKey(null);
   }
 
@@ -87,94 +77,7 @@ export function CorporateTaxForm() {
             </Button>
           </div>
 
-          {isSme && (
-            <>
-              <p className="text-sm text-muted-foreground">{t("smeNote")}</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="paid-up-capital">{t("paidUpCapital")}</Label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      RM
-                    </span>
-                    <Input
-                      id="paid-up-capital"
-                      type="number"
-                      min="0"
-                      className="pl-12"
-                      value={paidUpCapital || ""}
-                      onChange={(e) =>
-                        setPaidUpCapital(parseFloat(e.target.value) || 0)
-                      }
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="annual-revenue">{t("annualRevenue")}</Label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      RM
-                    </span>
-                    <Input
-                      id="annual-revenue"
-                      type="number"
-                      min="0"
-                      className="pl-12"
-                      value={annualRevenue || ""}
-                      onChange={(e) =>
-                        setAnnualRevenue(parseFloat(e.target.value) || 0)
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between gap-4">
-                  <Label className="text-sm font-normal flex-1">
-                    {t("subsidiaryQuestion")}
-                  </Label>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant={isSubsidiary ? "default" : "outline"}
-                      onClick={() => setIsSubsidiary(true)}
-                    >
-                      {t("yes")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={!isSubsidiary ? "default" : "outline"}
-                      onClick={() => setIsSubsidiary(false)}
-                    >
-                      {t("no")}
-                    </Button>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <Label className="text-sm font-normal flex-1">
-                    {t("foreignOwnershipQuestion")}
-                  </Label>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant={foreignOwned ? "default" : "outline"}
-                      onClick={() => setForeignOwned(true)}
-                    >
-                      {t("yes")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={!foreignOwned ? "default" : "outline"}
-                      onClick={() => setForeignOwned(false)}
-                    >
-                      {t("no")}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
+          {isSme && <CompanyCheck value={company} onChange={setCompany} />}
         </CardContent>
       </Card>
 
@@ -248,9 +151,7 @@ export function CorporateTaxForm() {
               </div>
 
               <div className="space-y-1">
-                <p className="text-sm font-medium mb-2">
-                  {t("bandBreakdown")}
-                </p>
+                <p className="text-sm font-medium mb-2">{t("bandBreakdown")}</p>
                 <div className="rounded-md border overflow-hidden">
                   <table className="w-full text-sm">
                     <thead className="bg-muted">
@@ -265,7 +166,13 @@ export function CorporateTaxForm() {
                       {result.bandBreakdown.map((b, i) => (
                         <tr key={i} className="border-t">
                           <td className="px-3 py-2">
-                            {t(b.band.label as "sme_tier1" | "sme_tier2" | "sme_tier3" | "standard")}
+                            {t(
+                              b.band.label as
+                                | "sme_tier1"
+                                | "sme_tier2"
+                                | "sme_tier3"
+                                | "standard",
+                            )}
                           </td>
                           <td className="px-3 py-2 text-right">
                             {(b.band.rate * 100).toFixed(0)}%

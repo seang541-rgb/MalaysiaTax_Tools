@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { homeShare } from "@/engine/personal";
 import { Label } from "@/components/ui/label";
 import {
   Collapsible,
@@ -49,6 +50,7 @@ export function ReliefSelector({
   spouseEligible = false,
   onClaimsChange,
 }: ReliefSelectorProps) {
+  const check = useTranslations("checks");
   const prefix = useId();
   const t = useTranslations("reliefs");
   const tCalc = useTranslations("calculator");
@@ -137,7 +139,11 @@ export function ReliefSelector({
                 {defs.map((def) => {
                   const checked = isChecked(def.id);
                   const rawInterest =
-                    actualInterest && def.id.startsWith("housing_loan_");
+                    (actualInterest || yearOfAssessment === 2026) &&
+                    def.id.startsWith("housing_loan_");
+                  const other =
+                    claims.find((c) => c.reliefId === def.id)
+                      ?.otherBuyerInterest ?? 0;
                   const isIndividual = def.id === "individual";
                   return (
                     <div
@@ -167,6 +173,7 @@ export function ReliefSelector({
                           yearOfAssessment === 2026 &&
                             [
                               "ev_charging",
+                              "medical_vaccination",
                               "childcare_fees",
                               "life_insurance",
                               "housing_loan_interest",
@@ -255,6 +262,44 @@ export function ReliefSelector({
                               )
                             }
                           />
+                        </div>
+                      )}
+                      {checked && rawInterest && !actualInterest && (
+                        <div className="w-full space-y-2 text-sm">
+                          <label>
+                            {check("otherInterest")}
+                            <Input
+                              type="number"
+                              min="0"
+                              step=".01"
+                              value={other || ""}
+                              placeholder="0"
+                              onChange={(e) =>
+                                onClaimsChange(
+                                  claims.map((c) =>
+                                    c.reliefId === def.id
+                                      ? {
+                                          ...c,
+                                          otherBuyerInterest: Math.max(
+                                            0,
+                                            Number(e.target.value),
+                                          ),
+                                        }
+                                      : c,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                          <p>
+                            {check("share", {
+                              amount: homeShare(
+                                getAmount(def.id),
+                                other,
+                                def.maxAmount,
+                              ).toFixed(2),
+                            })}
+                          </p>
                         </div>
                       )}
                     </div>

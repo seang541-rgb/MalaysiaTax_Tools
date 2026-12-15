@@ -27,7 +27,7 @@ export function DeadlineCountdown() {
   const fmtDate = (d: Date) =>
     d.toLocaleDateString(
       locale === "zh" ? "zh-CN" : locale === "ms" ? "ms-MY" : "en-MY",
-      { day: "numeric", month: "short" }
+      { day: "numeric", month: "short",year:"numeric" }
     );
 
   const next = items[0];

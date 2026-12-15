@@ -5,6 +5,8 @@ date: "2026-06-12"
 keywords: ["sole proprietor tax", "Form B", "business income", "Malaysia", "freelancer tax", "enterprise tax"]
 ---
 
+> Usual statutory dates are 30 April (BE) or 30 June (B) of the following year. Confirm 2027 e-filing concessions and final forms with HASiL.
+
 If you run an enterprise (sole proprietorship) or freelance, your business profit is taxed as **personal income** — not at the 24% corporate rate. Here's how it works.
 
 ## You file Form B, not Form C

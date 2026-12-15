@@ -2,28 +2,34 @@ import { describe, it, expect } from "vitest";
 import { checkEInvoicePhase } from "@/engine/e-invoice";
 
 describe("checkEInvoicePhase", () => {
-  it("exempts businesses with turnover <= RM1M", () => {
-    const result = checkEInvoicePhase({ annualRevenue: 1000000 });
+  it("screens eligible businesses below RM3M", () => {
+    const result = checkEInvoicePhase({
+      annualRevenue: 1000000,
+      groupException: "no",
+    });
     expect(result.isExempt).toBe(true);
     expect(result.phase).toBeNull();
     expect(result.mandatoryDate).toBeNull();
   });
 
   it("exempts micro businesses (RM300k)", () => {
-    const result = checkEInvoicePhase({ annualRevenue: 300000 });
+    const result = checkEInvoicePhase({
+      annualRevenue: 300000,
+      groupException: "no",
+    });
     expect(result.isExempt).toBe(true);
   });
 
-  it("Phase 4: RM1M < turnover <= RM5M, mandatory 1 Jan 2026", () => {
+  it("Phase 4: RM3M <= turnover <= RM5M, mandatory 1 Jan 2026", () => {
     const result = checkEInvoicePhase({ annualRevenue: 3000000 });
     expect(result.isExempt).toBe(false);
     expect(result.phase).toBe(4);
     expect(result.mandatoryDate).toBe("2026-01-01");
-    expect(result.relaxationEnd).toBe("2027-12-31");
+    expect(result.relaxationEnd).toBeNull();
   });
 
-  it("Phase 4 lower boundary: RM1,000,001 is in Phase 4", () => {
-    const result = checkEInvoicePhase({ annualRevenue: 1000001 });
+  it("Phase 4 lower boundary: RM3,000,001 is in Phase 4", () => {
+    const result = checkEInvoicePhase({ annualRevenue: 3000001 });
     expect(result.phase).toBe(4);
   });
 
@@ -55,8 +61,8 @@ describe("checkEInvoicePhase", () => {
     expect(result.phase).toBe(2);
   });
 
-  it("handles zero and negative revenue as exempt", () => {
-    expect(checkEInvoicePhase({ annualRevenue: 0 }).isExempt).toBe(true);
-    expect(checkEInvoicePhase({ annualRevenue: -5 }).isExempt).toBe(true);
+  it("flags missing or invalid revenue for review", () => {
+    expect(checkEInvoicePhase({ annualRevenue: 0 }).review).toBe(true);
+    expect(checkEInvoicePhase({ annualRevenue: -5 }).review).toBe(true);
   });
 });

@@ -1285,7 +1285,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
         `Chargeable income: ${formatRM(result.chargeableIncome)}.`,
         `Paid-up capital: ${formatRM(paidUpCapital ?? 0)}.`,
         `Annual revenue: ${formatRM(annualRevenue ?? 0)}.`,
-        `SME qualified: ${result.isSmeQualified ? "yes" : "no"}.`,
+        `SME qualification: ${result.isSmeQualified ? "conditional on Malaysian incorporation, residence, qualifying group links and foreign ownership at most 20%" : "excluded under supplied assumptions"}.`,
         `Total tax: ${formatRM(result.totalTax)}.`,
         `Effective tax rate: ${result.effectiveRate}%.`,
         ...formatCorporateBandBreakdown(result),
@@ -1304,7 +1304,7 @@ function buildCorporateTaxContext(message: string): AgentContextResult {
 
   const lines = [
     `Chargeable income: ${formatRM(standardResult.chargeableIncome)}.`,
-    "SME qualified: no.",
+    "Standard rate illustration only.",
     `Total tax: ${formatRM(standardResult.totalTax)}.`,
     `Effective tax rate: ${standardResult.effectiveRate}%.`,
     ...formatCorporateBandBreakdown(standardResult),
@@ -1350,14 +1350,14 @@ function buildEInvoiceContext(message: string): AgentContextResult {
   }
 
   const result = checkEInvoicePhase({ annualRevenue });
-  const lines = result.isExempt
+  const lines = result.review?["Review required. Below RM3 million, check non-individual shareholders, parent, related companies and joint ventures at or above RM3 million. Check commencement and threshold history with HASiL before stating eligibility."]:result.isExempt
     ? [
         `Annual turnover/revenue: ${formatRM(result.annualRevenue)}.`,
-        `Conclusion: This is at or below ${formatRM(result.exemptionThreshold)}, so e-Invoice is exempt/voluntary under MYTax's current rules.`,
+        `Conclusion: This is below ${formatRM(result.exemptionThreshold)}, subject to eligibility and confirmation with HASiL.`,
       ]
     : [
         `Annual turnover/revenue: ${formatRM(result.annualRevenue)}.`,
-        `Conclusion: Phase ${result.phase}, mandatory from ${result.mandatoryDate}.`,
+        `Standard timeline only: Phase ${result.phase}, ${result.mandatoryDate}. Check commencement, prior turnover and current HASiL guidance before deciding.`,
         result.relaxationEnd
           ? `Relaxation period ends on ${result.relaxationEnd}.`
           : "",

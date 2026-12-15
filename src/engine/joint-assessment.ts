@@ -14,6 +14,7 @@ export interface JointAssessmentInput {
   spouse1: SpouseTaxProfile;
   spouse2: SpouseTaxProfile;
   sameHome?: boolean;
+  distinctChildren?: boolean;
   jointInWifeName?: boolean;
 }
 
@@ -104,10 +105,22 @@ export function poolReliefsForJoint(
   );
 }
 
+export function needsChildReview(a: ReliefClaim[], b: ReliefClaim[]) {
+  const has = (claims: ReliefClaim[]) =>
+    claims.some(
+      (c) => /^(child_|disabled_child)/.test(c.reliefId) && c.amount > 0,
+    );
+  return has(a) && has(b);
+}
 export function compareJointVsSeparate(
   input: JointAssessmentInput,
 ): JointAssessmentComparison {
   const { yearOfAssessment, spouse1, spouse2 } = input;
+  if (
+    !input.distinctChildren &&
+    needsChildReview(spouse1.reliefs, spouse2.reliefs)
+  )
+    throw new RangeError("Confirm distinct children before comparing");
   const spouse1Earns = grossIncome(spouse1.income) > 0;
   const spouse2Earns = grossIncome(spouse2.income) > 0;
 

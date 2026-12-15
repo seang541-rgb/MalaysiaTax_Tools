@@ -28,16 +28,25 @@ export function statutoryDividend(dividend: number) {
   return Math.max(0, positive(dividend) - 100000);
 }
 
+export function homeShare(paid: number, others: number, cap: number) {
+  if (!Number.isFinite(others) || others < 0 || paid <= 0) return 0;
+  if (paid + others <= cap) return paid;
+  return Math.round((100 * cap * paid) / (paid + others)) / 100;
+}
 function calculateReliefs(
   claims: ReliefClaim[],
   yearOfAssessment: number,
 ): number {
   const definitions = getReliefDefinitions(yearOfAssessment);
   const amounts = new Map<string, number>();
-  for (const { reliefId, amount } of claims) {
+  for (const { reliefId, amount, otherBuyerInterest } of claims) {
     const def = definitions.find((d) => d.id === reliefId);
     if (!def || !Number.isFinite(amount) || amount <= 0) continue;
-    const sum = (amounts.get(reliefId) ?? 0) + Math.min(amount, def.maxAmount);
+    const allowed =
+      yearOfAssessment === 2026 && reliefId.startsWith("housing_loan_")
+        ? homeShare(amount, otherBuyerInterest ?? 0, def.maxAmount)
+        : Math.min(amount, def.maxAmount);
+    const sum = (amounts.get(reliefId) ?? 0) + allowed;
     // Quick mode sends a separate claim per child.
     const perChild = /^(child_|disabled_child)/.test(reliefId);
     amounts.set(reliefId, perChild ? sum : Math.min(sum, def.maxAmount));

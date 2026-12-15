@@ -5,6 +5,8 @@ date: "2026-06-12"
 keywords: ["e-Filing", "MyTax", "LHDN", "income tax filing", "Malaysia", "Form BE", "cara isi e-filing"]
 ---
 
+> Usual statutory dates are 30 April (BE) or 30 June (B) of the following year. Confirm 2027 e-filing concessions and final forms with HASiL.
+
 Filing your income tax in Malaysia is done online through LHDN's MyTax portal. Here's the whole process in plain language.
 
 ## Step 1 — Register for a tax number (first-timers)

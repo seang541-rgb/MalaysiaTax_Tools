@@ -202,7 +202,7 @@ describe("agent tools", () => {
     expect(result.usedDeterministic).toBe(true);
     expect(result.context).toContain("EXACT MYTAX FACTS");
     expect(result.context).toContain("SME corporate tax (YA2026)");
-    expect(result.context).toContain("SME qualified: yes");
+    expect(result.context).toContain("SME qualification: conditional");
     expect(result.context).toContain("Total tax: RM147,000");
   });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyCheck, emptyCompany, qualify } from "./company-check";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,10 +27,19 @@ interface MoneyFieldProps {
   allowNegative?: boolean;
 }
 
-function MoneyField({ id, label, value, onChange, hint, allowNegative }: MoneyFieldProps) {
+function MoneyField({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+  allowNegative,
+}: MoneyFieldProps) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-sm">{label}</Label>
+      <Label htmlFor={id} className="text-sm">
+        {label}
+      </Label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
           RM
@@ -61,7 +71,9 @@ function WorksheetRow({
   bold?: boolean;
 }) {
   return (
-    <div className={`flex justify-between gap-2 ${bold ? "font-semibold" : ""}`}>
+    <div
+      className={`flex justify-between gap-2 ${bold ? "font-semibold" : ""}`}
+    >
       <span className={sign === "=" ? "" : "text-muted-foreground"}>
         {sign && <span className="inline-block w-4">{sign}</span>}
         {label}
@@ -94,12 +106,16 @@ export function TaxComputationCalculator() {
   const [lossBf, setLossBf] = useState(0);
   const [otherIncome, setOtherIncome] = useState(0);
   const [donations, setDonations] = useState(0);
+  const [company, setCompany] = useState(emptyCompany);
   const [isSme, setIsSme] = useState(true);
 
   const hasInput = pbt !== 0 || caCurrent > 0 || otherIncome > 0;
 
   const result = useMemo(() => {
-    if (!hasInput) return null;
+    const facts = isSme
+      ? qualify(company)
+      : { paidUpCapital: 0, annualRevenue: 0 };
+    if (!hasInput || !facts) return null;
     return calculateTaxComputation({
       profitBeforeTax: pbt,
       addBacks: {
@@ -123,21 +139,51 @@ export function TaxComputationCalculator() {
       otherIncome,
       approvedDonations: donations,
       isSme,
-      paidUpCapital: isSme ? 1000000 : 10000000,
-      annualRevenue: isSme ? 5000000 : 100000000,
+      ...facts,
     });
   }, [
-    hasInput, pbt, depreciation, provisions, entertainment, fines, privateExp,
-    donationsInPnl, otherAddBack, exemptDividends, capitalGains, forexGain,
-    otherNonTax, caCurrent, caBf, lossBf, otherIncome, donations, isSme,
+    hasInput,
+    pbt,
+    depreciation,
+    provisions,
+    entertainment,
+    fines,
+    privateExp,
+    donationsInPnl,
+    otherAddBack,
+    exemptDividends,
+    capitalGains,
+    forexGain,
+    otherNonTax,
+    caCurrent,
+    caBf,
+    lossBf,
+    otherIncome,
+    donations,
+    isSme,
+    company,
   ]);
 
   function handleReset() {
-    setPbt(0); setDepreciation(0); setProvisions(0); setEntertainment(0);
-    setFines(0); setPrivateExp(0); setDonationsInPnl(0); setOtherAddBack(0);
-    setExemptDividends(0); setCapitalGains(0); setForexGain(0); setOtherNonTax(0);
-    setCaCurrent(0); setCaBf(0); setLossBf(0); setOtherIncome(0); setDonations(0);
+    setPbt(0);
+    setDepreciation(0);
+    setProvisions(0);
+    setEntertainment(0);
+    setFines(0);
+    setPrivateExp(0);
+    setDonationsInPnl(0);
+    setOtherAddBack(0);
+    setExemptDividends(0);
+    setCapitalGains(0);
+    setForexGain(0);
+    setOtherNonTax(0);
+    setCaCurrent(0);
+    setCaBf(0);
+    setLossBf(0);
+    setOtherIncome(0);
+    setDonations(0);
     setIsSme(true);
+    setCompany(emptyCompany);
   }
 
   return (
@@ -161,35 +207,121 @@ export function TaxComputationCalculator() {
             <p className="text-sm font-semibold">{t("addBacksTitle")}</p>
             <p className="text-xs text-muted-foreground">{t("addBacksHint")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <MoneyField id="tc-dep" label={t("depreciation")} value={depreciation} onChange={setDepreciation} />
-              <MoneyField id="tc-prov" label={t("provisions")} value={provisions} onChange={setProvisions} />
-              <MoneyField id="tc-ent" label={t("entertainment")} value={entertainment} onChange={setEntertainment} />
-              <MoneyField id="tc-fines" label={t("fines")} value={fines} onChange={setFines} />
-              <MoneyField id="tc-priv" label={t("privateExpenses")} value={privateExp} onChange={setPrivateExp} />
-              <MoneyField id="tc-donpnl" label={t("donationsInPnl")} value={donationsInPnl} onChange={setDonationsInPnl} />
-              <MoneyField id="tc-otherab" label={t("otherAddBacks")} value={otherAddBack} onChange={setOtherAddBack} />
+              <MoneyField
+                id="tc-dep"
+                label={t("depreciation")}
+                value={depreciation}
+                onChange={setDepreciation}
+              />
+              <MoneyField
+                id="tc-prov"
+                label={t("provisions")}
+                value={provisions}
+                onChange={setProvisions}
+              />
+              <MoneyField
+                id="tc-ent"
+                label={t("entertainment")}
+                value={entertainment}
+                onChange={setEntertainment}
+              />
+              <MoneyField
+                id="tc-fines"
+                label={t("fines")}
+                value={fines}
+                onChange={setFines}
+              />
+              <MoneyField
+                id="tc-priv"
+                label={t("privateExpenses")}
+                value={privateExp}
+                onChange={setPrivateExp}
+              />
+              <MoneyField
+                id="tc-donpnl"
+                label={t("donationsInPnl")}
+                value={donationsInPnl}
+                onChange={setDonationsInPnl}
+              />
+              <MoneyField
+                id="tc-otherab"
+                label={t("otherAddBacks")}
+                value={otherAddBack}
+                onChange={setOtherAddBack}
+              />
             </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-sm font-semibold">{t("nonTaxableTitle")}</p>
-            <p className="text-xs text-muted-foreground">{t("nonTaxableHint")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("nonTaxableHint")}
+            </p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <MoneyField id="tc-div" label={t("exemptDividends")} value={exemptDividends} onChange={setExemptDividends} />
-              <MoneyField id="tc-cg" label={t("capitalGains")} value={capitalGains} onChange={setCapitalGains} />
-              <MoneyField id="tc-fx" label={t("forexGain")} value={forexGain} onChange={setForexGain} />
-              <MoneyField id="tc-othernt" label={t("otherNonTaxable")} value={otherNonTax} onChange={setOtherNonTax} />
+              <MoneyField
+                id="tc-div"
+                label={t("exemptDividends")}
+                value={exemptDividends}
+                onChange={setExemptDividends}
+              />
+              <MoneyField
+                id="tc-cg"
+                label={t("capitalGains")}
+                value={capitalGains}
+                onChange={setCapitalGains}
+              />
+              <MoneyField
+                id="tc-fx"
+                label={t("forexGain")}
+                value={forexGain}
+                onChange={setForexGain}
+              />
+              <MoneyField
+                id="tc-othernt"
+                label={t("otherNonTaxable")}
+                value={otherNonTax}
+                onChange={setOtherNonTax}
+              />
             </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-sm font-semibold">{t("allowancesTitle")}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <MoneyField id="tc-ca" label={t("caCurrent")} value={caCurrent} onChange={setCaCurrent} hint={t("caCurrentHint")} />
-              <MoneyField id="tc-cabf" label={t("caBf")} value={caBf} onChange={setCaBf} />
-              <MoneyField id="tc-lossbf" label={t("lossBf")} value={lossBf} onChange={setLossBf} hint={t("lossBfHint")} />
-              <MoneyField id="tc-otherinc" label={t("otherIncome")} value={otherIncome} onChange={setOtherIncome} hint={t("otherIncomeHint")} />
-              <MoneyField id="tc-don" label={t("donations")} value={donations} onChange={setDonations} hint={t("donationsHint")} />
+              <MoneyField
+                id="tc-ca"
+                label={t("caCurrent")}
+                value={caCurrent}
+                onChange={setCaCurrent}
+                hint={t("caCurrentHint")}
+              />
+              <MoneyField
+                id="tc-cabf"
+                label={t("caBf")}
+                value={caBf}
+                onChange={setCaBf}
+              />
+              <MoneyField
+                id="tc-lossbf"
+                label={t("lossBf")}
+                value={lossBf}
+                onChange={setLossBf}
+                hint={t("lossBfHint")}
+              />
+              <MoneyField
+                id="tc-otherinc"
+                label={t("otherIncome")}
+                value={otherIncome}
+                onChange={setOtherIncome}
+                hint={t("otherIncomeHint")}
+              />
+              <MoneyField
+                id="tc-don"
+                label={t("donations")}
+                value={donations}
+                onChange={setDonations}
+                hint={t("donationsHint")}
+              />
             </div>
           </div>
 
@@ -213,7 +345,7 @@ export function TaxComputationCalculator() {
                 {t("no")}
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">{t("smeHint")}</p>
+            {isSme && <CompanyCheck value={company} onChange={setCompany} />}
           </div>
 
           <Button size="sm" variant="outline" onClick={handleReset}>
@@ -230,32 +362,85 @@ export function TaxComputationCalculator() {
           <CardContent className="space-y-4">
             <div className="space-y-2 text-sm">
               <WorksheetRow label={t("pbt")} amount={result.profitBeforeTax} />
-              <WorksheetRow label={t("rowAddBacks")} amount={result.totalAddBacks} sign="+" />
-              <WorksheetRow label={t("rowNonTaxable")} amount={result.totalNonTaxable} sign="-" />
+              <WorksheetRow
+                label={t("rowAddBacks")}
+                amount={result.totalAddBacks}
+                sign="+"
+              />
+              <WorksheetRow
+                label={t("rowNonTaxable")}
+                amount={result.totalNonTaxable}
+                sign="-"
+              />
               <Separator />
-              <WorksheetRow label={t("rowAdjusted")} amount={result.adjustedIncome} sign="=" bold />
+              <WorksheetRow
+                label={t("rowAdjusted")}
+                amount={result.adjustedIncome}
+                sign="="
+                bold
+              />
               {result.currentYearLoss > 0 && (
-                <WorksheetRow label={t("rowCurrentLoss")} amount={result.currentYearLoss} />
+                <WorksheetRow
+                  label={t("rowCurrentLoss")}
+                  amount={result.currentYearLoss}
+                />
               )}
-              <WorksheetRow label={t("rowCaUsed")} amount={result.capitalAllowanceUsed} sign="-" />
+              <WorksheetRow
+                label={t("rowCaUsed")}
+                amount={result.capitalAllowanceUsed}
+                sign="-"
+              />
               <Separator />
-              <WorksheetRow label={t("rowStatutory")} amount={result.statutoryBusinessIncome} sign="=" bold />
-              <WorksheetRow label={t("rowLossBfUsed")} amount={result.lossBroughtForwardUsed} sign="-" />
-              <WorksheetRow label={t("rowOtherIncome")} amount={result.otherIncome} sign="+" />
+              <WorksheetRow
+                label={t("rowStatutory")}
+                amount={result.statutoryBusinessIncome}
+                sign="="
+                bold
+              />
+              <WorksheetRow
+                label={t("rowLossBfUsed")}
+                amount={result.lossBroughtForwardUsed}
+                sign="-"
+              />
+              <WorksheetRow
+                label={t("rowOtherIncome")}
+                amount={result.otherIncome}
+                sign="+"
+              />
               <Separator />
-              <WorksheetRow label={t("rowAggregate")} amount={result.aggregateIncome} sign="=" bold />
+              <WorksheetRow
+                label={t("rowAggregate")}
+                amount={result.aggregateIncome}
+                sign="="
+                bold
+              />
               {result.currentYearLossUsed > 0 && (
-                <WorksheetRow label={t("rowCurrentLossUsed")} amount={result.currentYearLossUsed} sign="-" />
+                <WorksheetRow
+                  label={t("rowCurrentLossUsed")}
+                  amount={result.currentYearLossUsed}
+                  sign="-"
+                />
               )}
-              <WorksheetRow label={t("rowDonations")} amount={result.donationsAllowed} sign="-" />
+              <WorksheetRow
+                label={t("rowDonations")}
+                amount={result.donationsAllowed}
+                sign="-"
+              />
               <Separator />
-              <WorksheetRow label={t("rowChargeable")} amount={result.chargeableIncome} sign="=" bold />
+              <WorksheetRow
+                label={t("rowChargeable")}
+                amount={result.chargeableIncome}
+                sign="="
+                bold
+              />
             </div>
 
             <div className="rounded-lg bg-primary/5 border-2 border-primary/20 p-6 text-center space-y-2">
               <p className="text-sm text-muted-foreground">
                 {t("taxPayable")}
-                {result.tax.isSmeQualified ? ` (${t("smeRates")})` : ` (${t("standardRate")})`}
+                {result.tax.isSmeQualified
+                  ? ` (${t("smeRates")})`
+                  : ` (${t("standardRate")})`}
               </p>
               <p className="text-4xl font-bold text-primary">
                 {formatRM(result.tax.totalTax)}
@@ -273,7 +458,9 @@ export function TaxComputationCalculator() {
                 {result.capitalAllowanceCarriedForward > 0 && (
                   <div className="flex justify-between">
                     <span>{t("caCf")}</span>
-                    <span>{formatRM(result.capitalAllowanceCarriedForward)}</span>
+                    <span>
+                      {formatRM(result.capitalAllowanceCarriedForward)}
+                    </span>
                   </div>
                 )}
                 {result.lossCarriedForward > 0 && (

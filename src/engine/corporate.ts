@@ -35,7 +35,7 @@ function getCorporateTaxBands(
 }
 
 function checkSmeEligibility(input: CorporateTaxInput): boolean {
-  if (!input.isSme) return false;
+  if (!input.isSme || input.residentAndIncorporated===false || input.paidUpCapital<0 || input.annualRevenue<0) return false;
   // Related to a company with paid-up capital > RM2.5M (s2A/s2B ITA)
   if (input.isSubsidiaryOfLargeCompany) return false;
   // From YA2024: > 20% foreign company / non-citizen ownership disqualifies

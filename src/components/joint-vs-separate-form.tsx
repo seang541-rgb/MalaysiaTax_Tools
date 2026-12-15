@@ -11,6 +11,7 @@ import { SourceNote } from "@/components/source-note";
 import { IncomeInput, ReliefClaim } from "@/engine/types";
 import {
   compareJointVsSeparate,
+  needsChildReview,
   type SpouseTaxProfile,
 } from "@/engine/joint-assessment";
 
@@ -133,19 +134,30 @@ export function JointVsSeparateForm() {
   const tier = home(spouse1);
   const both = tier && home(spouse2);
   const sameHome = !!both && tier === both && confirmedTier === tier;
+  const check = useTranslations("checks");
+  const review = needsChildReview(spouse1.reliefs, spouse2.reliefs);
+  const [distinct, setDistinct] = useState(false);
   const comparison = useMemo(
     () =>
-      compareJointVsSeparate({
-        yearOfAssessment: YEAR,
-        sameHome,
-        jointInWifeName,
-        spouse1: toProfile(spouse1),
-        spouse2: toProfile(spouse2),
-      }),
-    [spouse1, spouse2, sameHome, jointInWifeName],
+      review && !distinct
+        ? null
+        : compareJointVsSeparate({
+            distinctChildren: distinct,
+            yearOfAssessment: YEAR,
+            sameHome,
+            jointInWifeName,
+            spouse1: toProfile(spouse1),
+            spouse2: toProfile(spouse2),
+          }),
+    [spouse1, spouse2, sameHome, jointInWifeName, review, distinct],
   );
 
-  const { separateTax, jointTax, recommended, saving } = comparison;
+  const { separateTax, jointTax, recommended, saving } = comparison ?? {
+    separateTax: 0,
+    jointTax: 0,
+    recommended: null,
+    saving: 0,
+  };
   const sameTax = saving < 0.01;
 
   return (
@@ -154,12 +166,24 @@ export function JointVsSeparateForm() {
         <SpousePanel
           label={t("spouse1")}
           state={spouse1}
-          onChange={setSpouse1}
+          onChange={(next) => {
+            if (next.reliefs !== spouse1.reliefs) {
+              setDistinct(false);
+              setConfirmedTier("");
+            }
+            setSpouse1(next);
+          }}
         />
         <SpousePanel
           label={t("spouse2")}
           state={spouse2}
-          onChange={setSpouse2}
+          onChange={(next) => {
+            if (next.reliefs !== spouse2.reliefs) {
+              setDistinct(false);
+              setConfirmedTier("");
+            }
+            setSpouse2(next);
+          }}
         />
       </div>
 
@@ -186,7 +210,19 @@ export function JointVsSeparateForm() {
           {t("wifeAssessment")}
         </label>
       )}
-      {nursingClaims > 1 ? (
+      {review && (
+        <label className="block rounded-lg border p-4 text-sm">
+          <input
+            type="checkbox"
+            checked={distinct}
+            onChange={(e) => setDistinct(e.target.checked)}
+          />{" "}
+          {check("distinct")}
+        </label>
+      )}
+      {!comparison ? (
+        <p role="alert">{check("duplicate")}</p>
+      ) : nursingClaims > 1 ? (
         <p role="alert">{t("nursingWarning")}</p>
       ) : both && !sameHome ? (
         <p role="alert">{t("homeWarning")}</p>

@@ -1,4 +1,43 @@
 {
+  "checks": {
+    "otherInterest": "Isi faedah sebenar anda di atas. Jumlah faedah layak pembeli bersama lain (RM, 0 jika sendiri)",
+    "share": "Bahagian pelepasan anda RM{amount}",
+    "residence": "Semak taraf pemastautin",
+    "assumed": "Andaian pemastautin",
+    "days": "Hari berada di Malaysia pada {year}, termasuk sebahagian hari",
+    "linked": "Adakah tempoh ini bersambung terus dengan sekurang-kurangnya 182 hari berturut-turut di Malaysia pada {prev} atau {next}?",
+    "history": "Dalam sekurang-kurangnya 3 daripada 4 tahun sebelumnya, adakah anda pemastautin atau berada di Malaysia sekurang-kurangnya 90 hari setahun?",
+    "bridge": "Adakah anda pemastautin bagi setiap 3 tahun sebelumnya serta {next}?",
+    "stayHint": "Ujian umum s7 ACP. Tempoh bersambung boleh merangkumi ketiadaan layak kerana tugas, sakit atau lawatan sosial (jumlah maksimum 14 hari), dengan kehadiran sejurus sebelum dan selepas. Pilih Tidak pasti bagi tahun belum diketahui. Semak kes khas dan perjanjian cukai.",
+    "residentA": "Memenuhi ujian 182 hari",
+    "residentB": "Memenuhi ujian tempoh bersambung",
+    "residentC": "Memenuhi ujian 90 hari dan sejarah",
+    "residentD": "Memenuhi ujian tiga tahun lalu dan tahun berikutnya",
+    "invalid": "Semak bilangan hari",
+    "pending": "Belum pasti · anggaran ditangguh",
+    "outside": "Ujian tidak dipenuhi · anggaran ditangguh",
+    "clear": "Kosongkan dan andaikan pemastautin",
+    "unknown": "Tidak pasti",
+    "yes": "Ya",
+    "no": "Tidak",
+    "distinct": "Kami menuntut untuk anak berlainan. Setiap anak disenaraikan sekali.",
+    "duplicate": "Buang tuntutan berganda untuk anak yang sama daripada seorang pasangan. Sahkan hanya jika anak berlainan. Semak kes perceraian atau berbilang penuntut berasingan.",
+    "capital": "Modal saham biasa berbayar pada awal tempoh asas (RM)",
+    "gross": "Pendapatan kasar perniagaan (RM)",
+    "local": "Diperbadankan dan bermastautin cukai di Malaysia?",
+    "related": "Hubungan kawalan, induk atau kawalan bersama melebihi 50% secara langsung atau tidak langsung dengan syarikat bermodal saham biasa berbayar melebihi RM2.5 juta?",
+    "foreign": "Lebih 20% modal biasa dipegang secara langsung atau tidak langsung oleh gabungan syarikat luar negara atau bukan warganegara?",
+    "companyPending": "Masukkan kedua-dua amaun dan sahkan semua syarat untuk anggaran kadar PKS.",
+    "buyer": "Pegangan oleh pemeroleh",
+    "retention": "Urus niaga biasa 2026. Lazimnya remit kepada HASiL dalam 60 hari dari tarikh pelupusan untuk dikreditkan kepada pelupus. Semak pengecualian, amanah dan pusaka.",
+    "cash": "Balasan wang (RM, isi 0 jika tiada)",
+    "notice": "Pilihan. Cukai taksiran sendiri pelupus yang dimaklumkan secara sah (RM). Kosongkan jika tiada notis sah.",
+    "withheld": "Anggaran pegangan {value}, terhad kepada {rate}% jumlah balasan",
+    "cashHint": "Wang tidak boleh melebihi harga. Masukkan amaun bukan negatif sehingga dua tempat perpuluhan.",
+    "entrant": "Perniagaan baharu, melepasi ambang kemudian atau tahun rujukan belum pasti",
+    "group": "Adakah pemegang saham bukan individu, syarikat pemegangan, syarikat berkaitan atau usaha sama dengan perolehan atau hasil sekurang-kurangnya RM3 juta?",
+    "reviewInvoice": "Semak hubungan kumpulan, tahun mula dan sejarah hasil dengan HASiL. Tiada keputusan atau caj."
+  },
   "meta": {
     "title": "Kalkulator Cukai Malaysia 2026",
     "description": "Anggaran cukai individu pemastautin Malaysia dan PCB percuma bagi TT2026."
@@ -130,7 +169,7 @@
     "title": "Soalan lazim",
     "items": [
       { "q": "Berapa gaji sebelum saya mula bayar cukai pendapatan?", "a": "Selepas pelepasan peribadi automatik RM9,000, individu pemastautin dengan pendapatan bercukai sehingga RM5,000 bayar 0%. Secara praktikal, dengan pelepasan peribadi dan KWSP sahaja, anda biasanya mula kena cukai apabila pendapatan tahunan melebihi kira-kira RM37,000–40,000. Guna kalkulator di atas untuk angka tepat." },
-      { "q": "Bilakah tarikh akhir pemfailan cukai?", "a": "Pendapatan penggajian (Borang BE): 30 April (kertas) atau 15 Mei (e-Filing). Pendapatan perniagaan (Borang B, milikan tunggal): 30 Jun (kertas) atau 15 Julai (e-Filing). Syarikat failkan Borang C dalam 7 bulan selepas akhir tahun kewangan." },
+      { "q": "Bilakah tarikh akhir pemfailan cukai?", "a": "Tarikh biasa ialah 30 April (BE) atau 30 Jun (B) tahun berikutnya. Semak kelonggaran e-Filing dan borang akhir 2027 dengan HASiL." },
       { "q": "Apakah pelepasan cukai peribadi utama (TT2026)?", "a": "Individu RM9,000 (automatik), pasangan RM4,000, anak bawah 18 RM2,000 setiap seorang, KWSP sehingga RM4,000, insurans hayat sehingga RM3,000, gaya hidup sehingga RM2,500, perubatan ibu bapa sehingga RM8,000, dan lain-lain — lebih 20 pelepasan. Kalkulator penuh menyenaraikan semuanya." },
       { "q": "Apakah PCB / MTD?", "a": "PCB (Potongan Cukai Bulanan) ialah cukai pendapatan pendahuluan yang ditolak majikan daripada gaji anda setiap bulan. Pada akhir tahun ia dibandingkan dengan cukai sebenar — anda dapat bayaran balik atau bayar bezanya." },
       { "q": "Adakah kalkulator MYTax percuma?", "a": "Ya. Kalkulator cukai pendapatan peribadi adalah percuma sepenuhnya tanpa pendaftaran. Sesetengah alat lanjutan dan pembantu cukai AI menggunakan kredit prabayar." }
@@ -139,9 +178,9 @@
   "einvoiceFaq": {
     "title": "e-Invois — soalan lazim",
     "items": [
-      { "q": "Adakah saya perlu melaksanakan e-Invois?", "a": "Bergantung pada perolehan tahunan. Melebihi RM100J mula Ogos 2024, RM25J–100J Jan 2025, RM5J–25J Jul 2025, dan RM1J–5J mulai 1 Januari 2026. Perniagaan bawah RM1J kini dikecualikan. Masukkan perolehan dalam penyemak di atas untuk tarikh tepat." },
-      { "q": "Bila e-Invois menjadi wajib untuk perniagaan saya?", "a": "Tarikh wajib berdasarkan perolehan tahunan TK2022 anda. Julat RM1J–RM5J menjadi wajib pada 1 Januari 2026, dengan tempoh kelonggaran 6 bulan hingga 30 Jun 2026." },
-      { "q": "Perolehan saya bawah RM1 juta — perlukah saya?", "a": "Kini anda dikecualikan daripada mengeluarkan e-Invois. Namun pelanggan yang sudah melaksanakan e-Invois mungkin meminta maklumat anda; sebaik perolehan melebihi RM1J ia menjadi wajib dari tahun kedua berikutnya." },
+      { "q": "Adakah saya perlu melaksanakan e-Invois?", "a": "Menurut kemas kini September 2026, perniagaan layak di bawah RM3 juta mungkin dikecualikan. Sahkan dengan HASiL sebelum berhenti." },
+      { "q": "Bila e-Invois menjadi wajib untuk perniagaan saya?", "a": "Fasa 4 bermula pada 1 Januari 2026. Semak notis HASiL bagi kelonggaran dan tarikh perniagaan baharu." },
+      { "q": "Adakah hasil di bawah RM3 juta mencukupi untuk pengecualian?", "a": "Tepat RM3 juta tidak termasuk pengecualian hasil rendah. Semak syarat kumpulan. Adakah pemegang saham bukan individu, syarikat pemegangan, syarikat berkaitan atau usaha sama dengan perolehan atau hasil sekurang-kurangnya RM3 juta?" },
       { "q": "Apa berlaku jika tidak patuh?", "a": "Kegagalan mengeluarkan e-Invois adalah kesalahan dengan denda RM200 hingga RM20,000 atau penjara sehingga 6 bulan, atau kedua-duanya — bagi setiap kesalahan." }
     ]
   },
@@ -170,7 +209,7 @@
     "tourism": "Tiket tarikan pelancongan, seni dan budaya yang layak",
     "support_equipment": "Peralatan sokongan orang kurang upaya",
     "child_pre_u": "Anak dalam pengajian prauniversiti sepenuh masa",
-    "ev_charging26": "Pengecas EV, mesin kompos, pengisar sisa makanan dan CCTV (had bersama)",
+    "ev_charging26": "Pengecas EV, pengkompos rumah (sekali 2025–27), pengisar sisa dan CCTV (sekali 2026–27). Had bersama, resit diperlukan",
     "childcare_fees26": "Taska atau tadika (≤6), pusat jagaan (≤12)",
     "life_insurance26": "Insurans hayat termasuk anak tanggungan atau KWSP sukarela",
     "housing_loan_interest26": "Faedah rumah pertama yang layak sehingga RM500,000",
@@ -185,6 +224,7 @@
     "medical_serious_disease": "Perubatan - Penyakit Serius",
     "medical_fertility": "Perubatan - Rawatan Kesuburan",
     "medical_examination": "Pemeriksaan Perubatan",
+    "medical_vaccination26": "Vaksin berdaftar NPRA sahaja",
     "medical_vaccination": "Vaksinasi",
     "dental_examination": "Pemeriksaan Pergigian",
     "mental_health": "Kesihatan Mental",
@@ -380,25 +420,25 @@
     "reset": "Set Semula",
     "calculate": "Semak status",
     "results": "Status e-Invois Anda",
-    "exemptTitle": "Dikecualikan Secara Kekal",
-    "exemptDesc": "Perniagaan dengan perolehan tahunan RM1 juta atau ke bawah dikecualikan daripada e-invois wajib (ambang dinaikkan daripada RM500k, berkuat kuasa 1 Januari 2026). Anda masih boleh menggunakan e-invois secara sukarela.",
+    "exemptTitle": "Mungkin layak dikecualikan",
+    "exemptDesc": "Menurut kemas kini September 2026, perniagaan layak di bawah RM3 juta mungkin dikecualikan. Sahkan dengan HASiL sebelum berhenti.",
     "phaseLabel": "Pelaksanaan Fasa {phase}",
-    "alreadyMandatory": "e-Invois telah wajib untuk perniagaan anda sejak {date}.",
+    "alreadyMandatory": "Tarikh mula biasa {date}. Sahkan tahun rujukan anda.",
     "notYetMandatory": "e-Invois menjadi wajib untuk perniagaan anda pada {date}.",
     "relaxationTitle": "Tempoh Kelonggaran Aktif",
-    "relaxationDesc": "Tiada penalti dikenakan sehingga {date}, dengan syarat anda menunjukkan usaha munasabah untuk patuh (cth. mengeluarkan e-invois disatukan).",
+    "relaxationDesc": "Peralihan umum sehingga {date}, tertakluk kepada syarat HASiL.",
     "keyRulesTitle": "Peraturan Utama Yang Perlu Diketahui",
-    "rule10k": "Mulai 1 Januari 2026, setiap transaksi RM10,000 atau lebih memerlukan e-invois individu — e-invois disatukan tidak lagi diterima untuk transaksi ini.",
-    "ruleExemption": "Perniagaan dengan perolehan ≤ RM1 juta dikecualikan secara kekal (fasa yang dirancang untuk perniagaan lebih kecil telah dibatalkan).",
+    "rule10k": "Semak jenis dan had transaksi sebelum menggabungkan invois.",
+    "ruleExemption": "Tepat RM3 juta tidak termasuk pengecualian hasil rendah. Semak syarat kumpulan.",
     "ruleVoluntary": "Perniagaan yang dikecualikan boleh menyertai secara sukarela — pembeli semakin meminta e-invois untuk tuntutan potongan cukai.",
     "ruleMyInvois": "e-Invois dihantar melalui portal MyInvois percuma atau integrasi API dengan perisian perakaunan anda.",
-    "rulePhase4Relaxation": "Perniagaan Fasa 4 (RM1J–5J) menikmati tempoh kelonggaran lanjutan sehingga 31 Disember 2027.",
-    "timelineTitle": "Garis Masa Pelaksanaan Penuh",
+    "rulePhase4Relaxation": "Fasa 4 bermula pada 1 Januari 2026. Semak notis HASiL bagi kelonggaran dan tarikh perniagaan baharu.",
+    "timelineTitle": "Jadual biasa sebelum pengecualian",
     "colPhase": "Fasa",
     "colTurnover": "Perolehan Tahunan",
     "colDate": "Wajib Mulai",
-    "exemptShort": "Dikecualikan (sukarela)",
-    "disclaimer": "Berdasarkan garis panduan LHDN setakat Jun 2026. Keperluan mungkin berubah — sahkan dengan LHDN (hasil.gov.my) atau ejen cukai anda sebelum membuat keputusan pematuhan."
+    "exemptShort": "Semak kelayakan",
+    "disclaimer": "Ambang berdasarkan kemas kini ClearTax September 2026, menunggu pengesahan panduan HASiL. Jangan berhenti berdasarkan anggaran ini sahaja."
   },
   "corptools": {
     "hubIntro": "Pilih alat cukai korporat. Setiap satu dibuka sebagai kalkulatornya sendiri.",
@@ -658,8 +698,8 @@
     "expensesHint": "Yuran guaman, komisen ejen, pengubahsuaian, iklan — boleh ditolak",
     "disposerType": "Siapa penjual?",
     "disposer_citizen_pr": "Warganegara / PR",
-    "disposer_company": "Syarikat",
-    "disposer_foreigner": "Warga asing / bukan warganegara",
+    "disposer_company": "Syarikat diperbadankan di Malaysia",
+    "disposer_foreigner": "Individu bukan warganegara tanpa PR",
     "holdingYears": "Tempoh pegangan (tahun)",
     "holdingHint": "Tahun dari tarikh S&P belian hingga tarikh pelupusan",
     "onceInLifetime": "Tuntut pengecualian sekali seumur hidup (kediaman persendirian, warganegara/PR sahaja — keuntungan dikecualikan sepenuhnya)",
@@ -877,7 +917,7 @@
     "rowRefund": "Cukai terlebih bayar (bayaran balik)",
     "fieldRefund": "Cukai terlebih bayar — \"Cukai Terlebih Bayar\" (LHDN memulangkan ke akaun bank anda)",
     "reliefNote": "Pelepasan mesti diisi satu persatu dalam e-Filing (gaya hidup, perubatan, KWSP dll.) — simpan resit selama 7 tahun. Jumlah di sini untuk semakan sahaja.",
-    "disclaimer": "Label medan mengikut susun atur e-BE semasa dan mungkin berubah sedikit antara tahun. Panduan ini membantu anda memindahkan angka — pengiraan borang e-Filing sendiri adalah muktamad."
+    "disclaimer": "Medan sebagai panduan sahaja. Sahkan borang dan label akhir 2027 dengan HASiL."
   },
   "aiTax": {
     "trialCost": "Guna 1 percubaan percuma · baki {count}",
@@ -1045,7 +1085,7 @@
         },
         {
           "q": "Bila pemilik tunggal memfailkan cukai?",
-          "a": "Pemilik tunggal memfailkan Borang B. Tarikh akhir ialah 30 Jun (kertas) atau 15 Julai (e-Filing) tahun selepas tahun taksiran."
+          "a": "Tarikh biasa ialah 30 April (BE) atau 30 Jun (B) tahun berikutnya. Semak kelonggaran e-Filing dan borang akhir 2027 dengan HASiL."
         }
       ]
     }

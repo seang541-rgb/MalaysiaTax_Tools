@@ -45,8 +45,10 @@ export function nextOccurrences(now: Date = new Date()): DeadlineOccurrence[] {
       nextYear = true;
     }
     const daysRemaining = Math.round(
-      (date.getTime() - today.getTime()) / 86_400_000
+      (date.getTime() - today.getTime()) / 86_400_000,
     );
     return { id: d.id, efiling: d.efiling, date, daysRemaining, nextYear };
-  }).sort((a, b) => a.daysRemaining - b.daysRemaining);
+  })
+    .filter((item) => !item.efiling || item.date.getFullYear() <= 2026)
+    .sort((a, b) => a.daysRemaining - b.daysRemaining);
 }

@@ -1,7 +1,7 @@
 # Malaysia e-Invoice (LHDN MyInvois) - Implementation Guide
 # 马来西亚电子发票 (LHDN MyInvois) - 实施指南
 # e-Invois Malaysia (LHDN MyInvois) - Panduan Pelaksanaan
-Source: LHDN (hasil.gov.my), updated December 2025
+Source: https://www.cleartax.com/my/en/e-invoicing-malaysia (secondary, September 2026 update). Confirm with HASiL.
 Keywords: 电子发票 e-invoice einvoice MyInvois 强制 阶段 豁免 phase mandatory exemption consolidated invoice e-invois wajib fasa pengecualian
 
 ## What is e-Invoice?
@@ -15,32 +15,14 @@ Each validated e-invoice receives a Unique Identifier Number (UIN) and QR code.
 | 1 | More than RM100 million | 1 August 2024 | 31 January 2025 |
 | 2 | RM25M – RM100M | 1 January 2025 | 30 June 2025 |
 | 3 | RM5M – RM25M | 1 July 2025 | 31 December 2025 |
-| 4 | RM1M – RM5M | 1 January 2026 | 31 December 2027 (extended) |
-| — | RM1 million or below | EXEMPT (permanent) | — |
+| 4 | RM3M through RM5M | 1 January 2026 (standard cohort only) | Verify with HASiL |
 
-Turnover is based on the FY2022 audited financial statements (or LHDN's definition
-for businesses established later).
-
-## Key Updates (December 2025)
-- The permanent exemption threshold was RAISED from RM500,000 to RM1,000,000,
-  effective 1 January 2026.
-- The formerly planned phase for businesses below RM1M (originally Phase 5,
-  July 2026) was CANCELLED. Businesses with turnover ≤ RM1M are permanently
-  exempt but may adopt e-invoicing voluntarily.
-- Phase 4 (RM1M–5M) relaxation period was extended to 31 December 2027.
-
-## The RM10,000 Rule (critical from 1 January 2026)
-- From 1 Jan 2026, any single transaction of RM10,000 or above REQUIRES an
-  individual e-invoice issued at the time of transaction.
-- Consolidated e-invoices are NO LONGER accepted for transactions ≥ RM10,000.
-- Below RM10,000, businesses may still issue a monthly consolidated e-invoice
-  for buyers who do not request individual e-invoices.
-
-## During the Relaxation Period
-- No prosecution or penalties for non-compliance, provided the business shows
-  reasonable effort to comply (e.g. issuing consolidated e-invoices).
-- Businesses can use this period to set up systems and processes.
-
+From September 2026 turnover below RM3 million may qualify for exemption.
+Check non-individual shareholders, holding companies, related companies and
+joint ventures with turnover of at least RM3 million. Confirm the relevant
+financial year, start date, historical thresholds, consolidated invoicing
+restrictions and relief dates against current HASiL guidance. Do not advise
+stopping issuance or infer eligibility from turnover alone.
 ## How to Issue e-Invoices
 1. **MyInvois Portal** (free) — manual entry or batch upload, suitable for SMEs
 2. **API integration** — connect accounting/ERP software directly to LHDN
@@ -54,7 +36,7 @@ for businesses established later).
 ## Practical Notes for SMEs
 - Buyers increasingly request e-invoices because expenses without a valid
   e-invoice may not qualify for tax deductions.
-- Even exempt businesses (≤ RM1M) may benefit from voluntary adoption when
+- Even exempt businesses may benefit from voluntary adoption when
   dealing with corporate customers.
 - Self-billed e-invoices are required for certain transactions (imports,
   payments to agents, e-commerce, etc.).
