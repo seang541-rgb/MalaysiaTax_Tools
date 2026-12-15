@@ -1,12 +1,12 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { useWallet } from "./use-wallet";
+import { trackMarket } from "@/lib/market-events";
 import { Button } from "@/components/ui/button";
-import {
-  BILLING_FEATURE_COSTS,
-  BillingFeature,
-} from "@/lib/billing/plans";
+import { BILLING_FEATURE_COSTS, BillingFeature } from "@/lib/billing/plans";
 
 type ButtonSize = "default" | "xs" | "sm" | "lg";
 type ButtonVariant = "default" | "outline" | "secondary" | "ghost";
@@ -34,20 +34,20 @@ export function CreditChargeButton({
   const t = useTranslations("creditUse");
   const [isCharging, setIsCharging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [trials, setTrials] = useState<number | null>(null);
-  useEffect(() => {
-    let active = true;
-    const refresh = () => fetch("/api/billing/balance")
-      .then(res => res.ok ? res.json() : null)
-      .then(wallet => { if (active) setTrials(wallet?.trialsRemaining ?? null); })
-      .catch(() => { if (active) setTrials(null); });
-    void refresh();
-    window.addEventListener("mytax:credits-updated", refresh);
-    return () => { active = false; window.removeEventListener("mytax:credits-updated", refresh); };
-  }, []);
+  const { state, refresh } = useWallet();
+  const gate = useTranslations("paidGate");
+  const locked = useRef(false);
+  const trials = state.status === "ready" && state.trialsRemaining > 0;
   const credits = BILLING_FEATURE_COSTS[feature];
 
   async function handleCharge() {
+    if (
+      locked.current ||
+      state.status !== "ready" ||
+      (!trials && state.balance < credits)
+    )
+      return;
+    locked.current = true;
     setIsCharging(true);
     setError(null);
 
@@ -67,41 +67,86 @@ export function CreditChargeButton({
           setError(t("insufficientCredits"));
           window.dispatchEvent(new Event("mytax:credits-updated"));
         } else {
-          setError(t("failed"));
+          setError(t("unknown"));
+          void refresh();
         }
         return;
       }
 
+      if (
+        typeof data?.balance !== "number" ||
+        typeof data?.chargedCredits !== "number"
+      )
+        throw Error("unconfirmed");
+      trackMarket(data.chargedCredits === 0 ? "trial_used" : "credit_used");
       if (typeof data?.balance === "number") {
         window.dispatchEvent(
           new CustomEvent("mytax:credits-updated", {
-            detail: { balance: data.balance, trialsRemaining: data.trialsRemaining },
-          })
+            detail: {
+              balance: data.balance,
+              trialsRemaining: data.trialsRemaining,
+            },
+          }),
         );
       }
 
       await onCharged();
     } catch {
-      setError(t("failed"));
+      setError(t("unknown"));
+      void refresh();
     } finally {
+      locked.current = false;
       setIsCharging(false);
     }
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <Button
-        size={size}
-        variant={variant}
-        className={`h-auto min-h-11 max-w-full flex-wrap whitespace-normal ${className ?? ""}`}
-        disabled={disabled || isCharging}
-        onClick={handleCharge}
-      >
-        {isCharging
-          ? t("processing")
-          : <>{children && <span>{children} · </span>}{trials ? t("tryOnce") : t("useCredits", { credits })}</>}
-      </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {state.status === "ready" && trials && (
+        <span className="text-sm">
+          {t("available", { count: state.trialsRemaining })}
+        </span>
+      )}
+      {state.status === "error" || state.status === "auth" ? (
+        <div role="alert">
+          {state.status === "auth" ? t("authRequired") : gate("errorTitle")}{" "}
+          <Button onClick={refresh}>{gate("retry")}</Button>
+        </div>
+      ) : state.status === "ready" && !trials && state.balance < credits ? (
+        <div className="space-y-2">
+          <p>{t("missing", { cost: credits, balance: state.balance })}</p>
+          <Link className="underline text-primary" href="/pricing">
+            {gate("buyCredits")}
+          </Link>
+        </div>
+      ) : (
+        <Button
+          size={size}
+          variant={variant}
+          className={`h-auto min-h-11 max-w-full flex-wrap whitespace-normal ${className ?? ""}`}
+          disabled={disabled || isCharging || state.status !== "ready"}
+          onClick={handleCharge}
+        >
+          {isCharging ? (
+            t("processing")
+          ) : state.status === "loading" ? (
+            gate("checkingTitle")
+          ) : (
+            <>
+              {children && <span>{children} · </span>}
+              {trials ? t("tryOnce") : t("useCredits", { credits })}
+            </>
+          )}
+        </Button>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}{" "}
+          <Link className="underline" href="/account">
+            {t("viewAccount")}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

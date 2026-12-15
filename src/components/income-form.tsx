@@ -1,5 +1,8 @@
 "use client";
 
+import { getReliefDefinitions } from "@/engine/tax-reliefs";
+import { QuickSettlement } from "./quick-settlement";
+import { trackMarket } from "@/lib/market-events";
 import { annualSocialRelief } from "@/engine/employer-contributions";
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -48,6 +51,7 @@ export function IncomeForm() {
   const [editing, setEditing] = useState(false);
   const [salary, setSalary] = useState("5000");
   const [example, setExample] = useState(true);
+  const [familyEdited, setFamilyEdited] = useState(false);
   const [fullStarted, setFullStarted] = useState(false);
   const monthlySalary = Number(salary) || 0;
   const [simpleMarital, setSimpleMarital] = useState<"single" | "married">(
@@ -68,17 +72,35 @@ export function IncomeForm() {
   const [zakatAmount, setZakatAmount] = useState(0);
   const [monthlyPcb, setMonthlyPcb] = useState(0);
 
+  const [pcbEntered, setPcbEntered] = useState(false);
+  const [expense, setExpense] = useState(0);
+  const [bonus, setBonus] = useState(0);
+  const annualPaid = annual ? monthlyPcb : Math.round(monthlyPcb * 1200) / 100;
   // Restore state from share link
   useEffect(() => {
     const d = searchParams.get("d");
     if (!d || shareLoaded) return;
     try {
       const data = JSON.parse(atob(d));
-      if (!data || typeof data !== "object" || !data.i || typeof data.i !== "object" ||
-          Object.keys(emptyIncome()).some(k=>!Number.isFinite(data.i[k]) || data.i[k]<0) ||
-          !Array.isArray(data.r) || data.r.length>300 ||
-          data.r.some((c:ReliefClaim)=>!c || typeof c.reliefId!=="string" || !Number.isFinite(c.amount)) ||
-          ![data.a,data.p,data.z].every(x=>x===undefined || (Number.isFinite(x) && x>=0))) return;
+      if (
+        !data ||
+        typeof data !== "object" ||
+        !data.i ||
+        typeof data.i !== "object" ||
+        Object.keys(emptyIncome()).some(
+          (k) => !Number.isFinite(data.i[k]) || data.i[k] < 0,
+        ) ||
+        !Array.isArray(data.r) ||
+        data.r.length > 300 ||
+        data.r.some(
+          (c: ReliefClaim) =>
+            !c || typeof c.reliefId !== "string" || !Number.isFinite(c.amount),
+        ) ||
+        ![data.a, data.p, data.z].every(
+          (x) => x === undefined || (Number.isFinite(x) && x >= 0),
+        )
+      )
+        return;
       queueMicrotask(() => {
         if (data.y !== undefined && ![2025, 2026].includes(data.y)) return;
         setYear(data.y ?? 2025);
@@ -89,6 +111,7 @@ export function IncomeForm() {
         if (data.s !== undefined) setSpouseHasIncome(data.s);
         if (data.z) setZakatAmount(data.z);
         setMonthlyPcb(data.a ?? data.p ?? 0);
+        setPcbEntered(Boolean(data.a ?? data.p));
         setFullStarted(true);
         setMode("advanced");
         setShareLoaded(true);
@@ -98,14 +121,25 @@ export function IncomeForm() {
     }
   }, [searchParams, shareLoaded]);
 
+  const lifestyleCap = getReliefDefinitions(year).find(
+    (d) => d.id === "lifestyle",
+  )!.maxAmount;
   const simpleInput = useMemo(() => {
     if (monthlySalary <= 0) return null;
-    const annualIncome = monthlySalary * 12;
+    const annualIncome = Math.round(monthlySalary * 1200) / 100;
     const reliefs: ReliefClaim[] = [
       { reliefId: "individual", amount: 9000 },
-      { reliefId: "epf_employee", amount: Math.min(annualIncome * 0.11, 4000) },
+      {
+        reliefId: "epf_employee",
+        amount: Math.min(Math.round((annualIncome + bonus) * 11) / 100, 4000),
+      },
       { reliefId: "socso_eis", amount: annualSocialRelief(annualIncome) },
     ];
+    if (expense > 0)
+      reliefs.push({
+        reliefId: "lifestyle",
+        amount: Math.min(expense, lifestyleCap),
+      });
     if (simpleMarital === "married" && !simpleSpouseIncome) {
       reliefs.push({ reliefId: "spouse", amount: 4000 });
     }
@@ -116,7 +150,7 @@ export function IncomeForm() {
       yearOfAssessment: year,
       income: {
         employment: annualIncome,
-        commission: 0,
+        commission: bonus,
         rental: 0,
         interest: 0,
         dividend: 0,
@@ -127,10 +161,15 @@ export function IncomeForm() {
       spouseHasIncome: simpleSpouseIncome,
       zakatAmount: 0,
       monthlyPcbPaid: 0,
+      annualPcbPaid: annualPaid,
     };
     return input;
   }, [
     monthlySalary,
+    bonus,
+    expense,
+    annualPaid,
+    lifestyleCap,
     simpleMarital,
     simpleSpouseIncome,
     numberOfChildren,
@@ -169,21 +208,50 @@ export function IncomeForm() {
   }
 
   function handleReset() {
-    if (mode === "simple") {
-      setFullStarted(false);
-      setSalary("");
-      setExample(false);
-      setSimpleMarital("single");
-      setSimpleSpouseIncome(false);
-      setNumberOfChildren(0);
-    } else {
-      setIncome(emptyIncome());
-      setMaritalStatus("single");
-      setSpouseHasIncome(false);
-      setReliefClaims([{ reliefId: "individual", amount: 9000 }]);
-      setZakatAmount(0);
-      setMonthlyPcb(0);
+    setSalary("");
+    setExample(false);
+    setFullStarted(false);
+    setSimpleMarital("single");
+    setSimpleSpouseIncome(false);
+    setNumberOfChildren(0);
+    setIncome(emptyIncome());
+    setMaritalStatus("single");
+    setSpouseHasIncome(false);
+    setReliefClaims([{ reliefId: "individual", amount: 9000 }]);
+    setMonthlyPcb(0);
+    setAnnual(true);
+    setPcbEntered(false);
+    setZakatAmount(0);
+    setExpense(0);
+    setBonus(0);
+    if (
+      window.location.search &&
+      new URLSearchParams(window.location.search).has("d")
+    ) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("d");
+      window.history.replaceState(window.history.state, "", url);
     }
+  }
+
+  function returnQuick() {
+    setSalary(
+      income.employment
+        ? String(Math.round((income.employment * 100) / 12) / 100)
+        : "",
+    );
+    setExample(false);
+    setBonus(income.commission);
+    setExpense(
+      reliefClaims.find((c) => c.reliefId === "lifestyle")?.amount ?? 0,
+    );
+    setSimpleMarital(maritalStatus);
+    setSimpleSpouseIncome(spouseHasIncome);
+    setNumberOfChildren(
+      reliefClaims.filter((c) => c.reliefId === "child_under_18").length,
+    );
+    setMode("simple");
+    window.scrollTo({ top: 0 });
   }
 
   const incomeFields: (keyof IncomeInput)[] = [
@@ -213,10 +281,12 @@ export function IncomeForm() {
     : undefined;
 
   function openFull() {
+    trackMarket("full_opened");
     if (!fullStarted) {
       setIncome((prev) => ({
         ...prev,
         employment: simpleInput?.income.employment ?? 0,
+        commission: bonus,
       }));
       const auto = [
         "individual",
@@ -224,6 +294,7 @@ export function IncomeForm() {
         "socso_eis",
         "spouse",
         "child_under_18",
+        "lifestyle",
       ];
       setReliefClaims((prev) => [
         ...(simpleInput?.reliefs ?? [{ reliefId: "individual", amount: 9000 }]),
@@ -232,6 +303,18 @@ export function IncomeForm() {
       setMaritalStatus(simpleMarital);
       setSpouseHasIncome(simpleSpouseIncome);
     }
+    if (fullStarted && familyEdited) {
+      const family = ["spouse", "child_under_18"];
+      setReliefClaims((prev) => [
+        ...prev.filter((c) => !family.includes(c.reliefId)),
+        ...(simpleInput?.reliefs ?? []).filter((c) =>
+          family.includes(c.reliefId),
+        ),
+      ]);
+      setMaritalStatus(simpleMarital);
+      setSpouseHasIncome(simpleSpouseIncome);
+    }
+    setFamilyEdited(false);
     setFullStarted(true);
     setMode("advanced");
     window.scrollTo({ top: 0 });
@@ -250,7 +333,10 @@ export function IncomeForm() {
         value={year}
         aria-label={t("yearOfAssessment")}
         onChange={(event) => {
+          if ((fullStarted || expense > 0) && !window.confirm(t("switchYear")))
+            return;
           setYear(Number(event.target.value));
+          setExpense(0);
           setReliefClaims([{ reliefId: "individual", amount: 9000 }]);
           setFullStarted(false);
         }}
@@ -308,7 +394,11 @@ export function IncomeForm() {
                   onFocus={(e) => {
                     e.target.select();
                   }}
-                  onBlur={() => setEditing(false)}
+                  onBlur={() => {
+                    setEditing(false);
+                    if (!example && monthlySalary > 0)
+                      trackMarket("estimate_edited");
+                  }}
                   onChange={(e) => {
                     const next = e.target.value.replace(/,/g, "");
                     if (/^\d{0,9}(?:\.\d{0,2})?$/.test(next)) {
@@ -330,7 +420,7 @@ export function IncomeForm() {
                   aria-label={t("maritalStatus")}
                   value={simpleMarital}
                   onChange={(e) => {
-                    setFullStarted(false);
+                    setFamilyEdited(true);
                     setSimpleMarital(
                       e.target.value === "single" ? "single" : "married",
                     );
@@ -347,7 +437,7 @@ export function IncomeForm() {
                     type="checkbox"
                     checked={simpleSpouseIncome}
                     onChange={(e) => {
-                      setFullStarted(false);
+                      setFamilyEdited(true);
                       setSimpleSpouseIncome(e.target.checked);
                     }}
                   />
@@ -360,7 +450,7 @@ export function IncomeForm() {
                     aria-label={t("less")}
                     disabled={!numberOfChildren}
                     onClick={() => {
-                      setFullStarted(false);
+                      setFamilyEdited(true);
                       setNumberOfChildren((n) => n - 1);
                     }}
                   >
@@ -371,7 +461,7 @@ export function IncomeForm() {
                     aria-label={t("more")}
                     disabled={numberOfChildren >= 50}
                     onClick={() => {
-                      setFullStarted(false);
+                      setFamilyEdited(true);
                       setNumberOfChildren((n) => n + 1);
                     }}
                   >
@@ -379,6 +469,37 @@ export function IncomeForm() {
                   </button>
                 </div>
               </div>
+              <QuickSettlement
+                example={example}
+                input={simpleInput}
+                result={simpleResult}
+                pcb={pcbEntered ? String(annualPaid) : ""}
+                bonus={bonus}
+                expense={expense}
+                onPcb={(value) => {
+                  setPcbEntered(value !== "");
+                  setAnnual(true);
+                  setMonthlyPcb(Number(value));
+                }}
+                onBonus={(value) => {
+                  setBonus(value);
+                  setIncome((prev) => ({ ...prev, commission: value }));
+                }}
+                onExpense={(value) => {
+                  setExpense(value);
+                  setReliefClaims((prev) => [
+                    ...prev.filter((c) => c.reliefId !== "lifestyle"),
+                    ...(value
+                      ? [
+                          {
+                            reliefId: "lifestyle",
+                            amount: Math.min(value, lifestyleCap),
+                          },
+                        ]
+                      : []),
+                  ]);
+                }}
+              />
               <button className="full-button" type="button" onClick={openFull}>
                 {t("advancedMode")}
                 <ArrowRight />
@@ -396,7 +517,7 @@ export function IncomeForm() {
       <div className="home-body space-y-6">
         {mode === "simple" && (
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {t("assumptions")}
+            {t("assumptions")} {fullStarted && t("scope")}
           </p>
         )}
         <p className="text-sm text-muted-foreground">
@@ -415,13 +536,21 @@ export function IncomeForm() {
             <div className="full-heading">
               {yearPicker}
               <h1>{t("title")}</h1>
-              <Button variant="outline" onClick={() => setMode("simple")}>
+              <Button variant="outline" onClick={returnQuick}>
                 ← {t("simpleMode")}
               </Button>
               <Button variant="outline" onClick={handleReset}>
                 {t("reset")}
               </Button>
             </div>
+            <a
+              href="#tax-summary"
+              className="sticky block top-16 z-10 rounded-xl border bg-card p-3 text-sm font-medium shadow-sm print:hidden"
+              style={{ display: advancedResult ? "block" : "none" }}
+            >
+              {t("estimatedAnnualTax")} · RM{" "}
+              {format(advancedResult?.taxAfterRebateAndZakat ?? 0)} ↓
+            </a>
             <Card>
               <CardHeader>
                 <CardTitle>{t("incomeSection")}</CardTitle>
@@ -495,7 +624,7 @@ export function IncomeForm() {
             </Card>
 
             <ReliefSelector
-              spouseEligible={maritalStatus==="married" && !spouseHasIncome}
+              spouseEligible={maritalStatus === "married" && !spouseHasIncome}
               yearOfAssessment={year}
               claims={reliefClaims}
               onClaimsChange={setReliefClaims}
@@ -531,6 +660,7 @@ export function IncomeForm() {
                     value={annual ? "annual" : "monthly"}
                     onChange={(e) => {
                       setAnnual(e.target.value === "annual");
+                      setPcbEntered(false);
                       setMonthlyPcb(0);
                     }}
                   >
@@ -549,11 +679,12 @@ export function IncomeForm() {
                       step="0.01"
                       className="pl-12"
                       value={monthlyPcb || ""}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        setPcbEntered(e.target.value !== "");
                         setMonthlyPcb(
                           Math.max(0, parseFloat(e.target.value) || 0),
-                        )
-                      }
+                        );
+                      }}
                     />
                   </div>
                 </div>
@@ -565,7 +696,9 @@ export function IncomeForm() {
         {currentResult && (
           <>
             <Separator />
-            <TaxResult result={currentResult} input={currentInput} />
+            <div id="tax-summary" className="scroll-mt-36">
+              <TaxResult result={currentResult} input={currentInput} />
+            </div>
           </>
         )}
 

@@ -54,7 +54,9 @@ export function ReliefSelector({
   const tCalc = useTranslations("calculator");
   const tCommon = useTranslations("common");
   const tCat = useTranslations("categories");
-  const definitions = getReliefDefinitions(yearOfAssessment).filter(d=>spouseEligible || !["spouse","disabled_spouse"].includes(d.id));
+  const definitions = getReliefDefinitions(yearOfAssessment).filter(
+    (d) => spouseEligible || !["spouse", "disabled_spouse"].includes(d.id),
+  );
   const groups = groupByCategory(definitions);
   const [openCategories, setOpenCategories] = useState<Set<string>>(
     new Set(["personal"]),
@@ -103,6 +105,9 @@ export function ReliefSelector({
     <Card>
       <CardHeader>
         <CardTitle>{tCalc("reliefSection")}</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {tCalc("actualExpense")}
+        </p>
       </CardHeader>
       <CardContent className="space-y-2">
         {CATEGORY_ORDER.map((cat) => {
@@ -131,7 +136,8 @@ export function ReliefSelector({
               <CollapsibleContent className="space-y-2 pt-2 pl-2">
                 {defs.map((def) => {
                   const checked = isChecked(def.id);
-                  const rawInterest = actualInterest && def.id.startsWith("housing_loan_");
+                  const rawInterest =
+                    actualInterest && def.id.startsWith("housing_loan_");
                   const isIndividual = def.id === "individual";
                   return (
                     <div
@@ -143,7 +149,14 @@ export function ReliefSelector({
                         checked={checked}
                         disabled={isIndividual}
                         onCheckedChange={() =>
-                          toggleRelief(def.id, rawInterest ? 0 : def.maxAmount)
+                          toggleRelief(
+                            def.id,
+                            /^(child_|disabled_child|disabled_individual$|spouse$|disabled_spouse$)/.test(
+                              def.id,
+                            )
+                              ? def.maxAmount
+                              : 0,
+                          )
                         }
                       />
                       <Label
@@ -165,10 +178,18 @@ export function ReliefSelector({
                           ({tCommon("max")} RM{def.maxAmount.toLocaleString()})
                         </span>
                       </Label>
-                      {def.id === "learning_disability" && (
+                      {yearOfAssessment === 2026 &&
+                        def.id === "learning_disability" && (
                           <p className="text-xs text-muted-foreground">
                             {t("medicalPool")}{" "}
-                            <a className="underline" href={FINANCE_ACT_2025+"#page=7"} target="_blank" rel="noopener noreferrer">Act 874 §6(a)(iii)</a>
+                            <a
+                              className="underline"
+                              href={FINANCE_ACT_2025 + "#page=7"}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Act 874 §6(a)(iii)
+                            </a>
                           </p>
                         )}
                       {checked && /^(child_|disabled_child)/.test(def.id) && (
@@ -200,13 +221,18 @@ export function ReliefSelector({
                             onClick={() =>
                               onClaimsChange([
                                 ...claims,
-                                { reliefId: def.id, amount: def.maxAmount },
+                                { reliefId: def.id, amount: getAmount(def.id) },
                               ])
                             }
                           >
                             +
                           </button>
                         </div>
+                      )}
+                      {checked && /^(child_|disabled_child)/.test(def.id) && (
+                        <span className="text-xs text-muted-foreground">
+                          {tCalc("perChild")}
+                        </span>
                       )}
                       {checked && (
                         <div className="relative w-32">

@@ -8,7 +8,45 @@
     "calculator": "Kalkulator Cukai",
     "about": "Tentang"
   },
+  "documents": {
+    "title": "Senarai semak cukai",
+    "intro": "Berdasarkan input anda. Simpan dokumen sokongan. Tanda hanya untuk halaman ini. Alat bebas ini tidak menghantar borang cukai.",
+    "ea": "Borang EA/EC semua majikan dan jumlah PCB",
+    "payroll": "Caruman sebenar KWSP, PERKESO dan SIP",
+    "rent": "Perjanjian sewa, rekod sewa dan perbelanjaan layak",
+    "statements": "Baucar dividen dan penyata pendapatan lain jika berkenaan",
+    "health": "Resit perubatan dan pengesahan yang diperlukan",
+    "family": "Dokumen kelayakan keluarga atau OKU serta resit berkaitan",
+    "insurance": "Penyata cukai tahunan insurans, PRS atau SSPN yang berkaitan",
+    "housing": "Perjanjian jual beli dan penyata faedah pinjaman perumahan",
+    "zakat": "Resit zakat rasmi",
+    "receipts": "Resit terperinci pembelian dan kursus yang layak",
+    "official": "Hantar di portal rasmi HASiL"
+  },
   "calculator": {
+    "checkPcb": "Bayaran balik atau baki cukai?",
+    "pcbHelp": "Masukkan amaun tahunan dalam RM. Rujuk PCB pada Borang EA. Jangan kira bonus dua kali.",
+    "demoSalary": "Contoh gaji RM5,000. Masukkan gaji bulanan anda di atas.",
+    "switchYear": "Menukar tahun akan memadam tuntutan pelepasan. Kekalkan pendapatan dan PCB dan teruskan?",
+    "extraPay": "Bonus tertakluk KWSP",
+    "qualifiedSpend": "Perbelanjaan gaya hidup layak",
+    "receiptHelp": "Guna resit layak seperti buku atau internet. Had pelepasan {cap}. Semak caruman sebenar dalam kalkulator penuh.",
+    "saved": "Anggaran penjimatan cukai",
+    "refundEstimate": "Anggaran bayaran balik",
+    "taxDue": "Anggaran baki perlu dibayar",
+    "even": "PCB sama dengan cukai",
+    "enterPcb": "Masukkan PCB untuk melihat baki. Isi 0 jika tiada potongan.",
+    "enterSalary": "Masukkan gaji bulanan dahulu.",
+    "scope": "Anggaran ringkas menggunakan gaji, bonus dan pelepasan di sini. Data lain kekal dalam kalkulator penuh.",
+    "actualExpense": "Masukkan perbelanjaan layak sebenar. Pilihan perbelanjaan kekal RM0 sehingga amaun diisi.",
+    "perChild": "Amaun setiap anak",
+    "helpful": "Adakah anggaran ini membantu?",
+    "yesUseful": "Ya",
+    "unclear": "Kurang jelas",
+    "missing": "Pelepasan tiada",
+    "mismatch": "Angka berbeza",
+    "feedbackThanks": "Terima kasih.",
+    "contact": "E-mel bantuan tanpa butiran diri atau cukai",
     "family": "Pendapatan & keluarga",
     "free": "Anggaran percuma tanpa pendaftaran",
     "ask": "Tanya pembantu cukai AI",
@@ -18,7 +56,7 @@
     "less": "Kurangkan seorang anak",
     "more": "Tambah seorang anak",
     "annualPcb": "Jumlah PCB dibayar (Borang EA)",
-    "estimateNote": "Anggaran pemastautin · semak dengan HASiL sebelum memfailkan.",
+    "estimateNote": "Anggaran bebas untuk pemastautin. MYTax tidak berafiliasi dengan HASiL.",
     "assumptions": "Anggaran 12 bulan, KWSP 11% hingga RM4,000 dan PERKESO/SIP hingga RM350. Masukkan amaun sebenar dalam mod penuh.",
     "title": "Kalkulator Cukai Pendapatan Peribadi",
     "subtitle": "Kira cukai pendapatan peribadi Malaysia anda",
@@ -61,12 +99,12 @@
     "daysLeft": "{days} hari lagi",
     "today": "Tamat hari ini",
     "nextYear": "tahun depan",
-    "nextLabel": "Tarikh akhir seterusnya",
+    "nextLabel": "Anggaran tarikh akhir",
     "viewAll": "Lihat semua",
     "collapse": "Tutup",
     "einvoicePrompt": "Tak pasti bila e-Invois terpakai kepada anda?",
     "einvoiceLink": "Semak di sini",
-    "note": "Borang BE untuk pendapatan penggajian; Borang B untuk pendapatan perniagaan (milikan tunggal). Syarikat memfailkan Borang C dalam 7 bulan selepas akhir tahun kewangan."
+    "note": "Tarikh untuk perancangan sahaja. Tempoh tambahan e-Filing tertakluk pada program tahunan HASiL. Semak tarikh terkini."
   },
   "whoami": {
     "title": "Tak pasti nak mula di mana?",
@@ -168,6 +206,7 @@
     "parents_medical": "Rawatan dan penjagaan ibu bapa serta datuk nenek, selain pemeriksaan"
   },
   "results": {
+    "matched": "PCB sama dengan cukai",
     "title": "Keputusan Pengiraan Cukai",
     "grossIncome": "Pendapatan selepas ambang dividen",
     "totalReliefs": "Jumlah Pelepasan",
@@ -523,11 +562,21 @@
     "close": "Tutup"
   },
   "pricing": {
+    "plan": "Berapa kredit yang diperlukan?",
+    "perUse": "{n} kredit setiap kali",
+    "planHint": "Anggarkan penggunaan selepas percubaan percuma. Isi bilangan kali bagi setiap alat.",
+    "questions": "Jawapan AI",
+    "tools": "Alat lanjutan (cth. taksiran bersama)",
+    "batch": "Pengiraan PCB berkelompok",
+    "required": "Perlu {n} kredit",
+    "zero": "Tidak perlu membeli",
+    "planResult": "Kos terendah RM{price} untuk {credits} kredit",
+    "planNote": "Tidak termasuk baki sedia ada. Beli setiap pek secara berasingan.",
     "title": "Harga",
     "subtitle": "Beli kredit untuk bantuan cukai AI dan alat perniagaan lanjutan.",
     "checkoutNotice": "Dengan membeli kredit, anda mengakui bahawa pengiraan MYTax dan jawapan AI adalah untuk rujukan sahaja dan bukan pengganti nasihat cukai profesional. Lihat Penafian penuh.",
     "buy": "Beli kredit",
-    "freeNote": "Cukai individu dan anggaran asas PCB percuma. Akaun baharu mendapat 5 percubaan bersama untuk AI dan alat lanjutan. Kredit digunakan selepas itu."
+    "freeNote": "Anggaran cukai individu dan PCB asas percuma. Akaun baharu berkongsi 5 percubaan AI dan alat lanjutan. Pembelian sekali tanpa pembaharuan automatik."
   },
   "billing": {
     "successTitle": "Bayaran diterima",
@@ -551,6 +600,8 @@
     "passwordUpdateFailed": "Tidak dapat mengemas kini kata laluan. Sila cuba lagi."
   },
   "paidGate": {
+    "errorTitle": "Baki tidak tersedia",
+    "errorDesc": "Semak sambungan dan cuba lagi. Tiada kredit digunakan.",
     "checkingTitle": "Menyemak kredit",
     "checkingDesc": "Sila tunggu sebentar.",
     "authTitle": "Log masuk diperlukan",
@@ -561,6 +612,10 @@
     "retry": "Semak semula"
   },
   "creditUse": {
+    "unknown": "Caj belum disahkan. Semak akaun sebelum mencuba lagi.",
+    "missing": "Perlu {cost} kredit. Baki anda {balance}.",
+    "available": "Baki {count} percubaan percuma",
+    "viewAccount": "Semak akaun",
     "tryOnce": "Guna 1 percubaan percuma",
     "unlockTitle": "Buka alat ini",
     "useCredits": "Guna {credits} kredit",
@@ -570,7 +625,7 @@
     "failed": "Tidak dapat menolak kredit. Sila cuba lagi."
   },
   "sourceNote": {
-    "verified": "Kadar disahkan setakat {date}",
+    "verified": "Sumber disemak {date}",
     "sourceLabel": "Sumber",
     "appliesTo": "Berlaku untuk {period}",
     "reviewedLabel": {
@@ -825,6 +880,10 @@
     "disclaimer": "Label medan mengikut susun atur e-BE semasa dan mungkin berubah sedikit antara tahun. Panduan ini membantu anda memindahkan angka — pengiraan borang e-Filing sendiri adalah muktamad."
   },
   "aiTax": {
+    "trialCost": "Guna 1 percubaan percuma · baki {count}",
+    "paidCost": "Jawapan ini menggunakan 1 kredit",
+    "refreshBalance": "Muat semula baki",
+    "balanceError": "Baki tidak tersedia. Penghantaran dijeda.",
     "pageTitle": "Pembantu Cukai AI",
     "pageSubtitle": "Tanya saya apa sahaja tentang cukai Malaysia — peribadi, korporat, EPF, SOCSO, SST dan lain-lain",
     "disclaimerNoticeTitle": "Sebelum anda mula",
@@ -847,11 +906,11 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Dikemas kini 13 Disember 2026",
+    "lastUpdated": "Dikemas kini 15 Disember 2026",
     "collectTitle": "Maklumat Yang Kami Kumpul",
     "collectDesc": "Pengiraan dibuat dalam pelayar. Akaun menggunakan e-mel dan data pengesahan. Soalan AI dihantar kepada penyedia AI. Elakkan nombor cukai dan dokumen pengenalan.",
     "useTitle": "Cara Kami Menggunakan Maklumat",
-    "useDesc": "Kami mungkin mengumpul analitik penggunaan tanpa nama (paparan halaman, penggunaan ciri) untuk meningkatkan perkhidmatan. Tiada maklumat pengenalan peribadi dikumpul melalui analitik.",
+    "useDesc": "Kami mengukur penggunaan ciri dan kategori maklum balas sukarela tanpa amaun, soalan, e-mel atau ID transaksi. Label sumber TikTok atau Xiaohongshu boleh disimpan dalam tab ini sehingga sesi tamat.",
     "storageTitle": "Penyimpanan Data",
     "storageDesc": "Supabase menyimpan rekod akaun, percubaan, kredit, pembelian dan penggunaan. Diagnostik AI merangkumi ID pengguna dan metadata alat. Perkongsian hasil atau pautan lama boleh mendedahkan angka anda.",
     "cookiesTitle": "Kuki",

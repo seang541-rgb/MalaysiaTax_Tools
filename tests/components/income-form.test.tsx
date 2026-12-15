@@ -45,3 +45,41 @@ it("transfers monthly salary and child claims to the full calculator and keeps a
     scroll.mockRestore();
   }
 });
+
+it("compares annual withholding, eligible expenses and bonuses without mistaking a blank for zero", () => {
+  render(<IncomeForm />);
+  const edit = (name: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  expect(screen.getByText("demoSalary")).toBeInTheDocument();
+  edit("annualPcb", "1500");
+  expect(screen.getByText("RM 201.00")).toBeInTheDocument();
+  edit("qualifiedSpend", "3600");
+  expect(screen.getByText("RM 150.00")).toBeInTheDocument();
+  expect(screen.getByText("RM 351.00")).toBeInTheDocument();
+  edit("extraPay", "5000");
+  expect(screen.getByText("RM 51.00")).toBeInTheDocument();
+  edit("annualPcb", "1449");
+  expect(screen.getByText("even")).toBeInTheDocument();
+  edit("annualPcb", "0");
+  expect(screen.getByText("taxDue")).toBeInTheDocument();
+  edit("annualPcb", "");
+  expect(screen.getByText("enterPcb")).toBeInTheDocument();
+});
+
+it("keeps exact annual pay on a family-only quick edit", () => {
+  const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  try {
+    render(<IncomeForm />);
+    fireEvent.click(screen.getByText("advancedMode"));
+    fireEvent.change(screen.getByLabelText("employment"), {
+      target: { value: "61000" },
+    });
+    fireEvent.click(screen.getByText(/simpleMode/));
+    fireEvent.click(screen.getByRole("button", { name: "more" }));
+    fireEvent.click(screen.getByText("advancedMode"));
+    expect(screen.getByLabelText("employment")).toHaveValue(61000);
+    expect(screen.getByTestId("children")).toHaveTextContent("1");
+  } finally {
+    scroll.mockRestore();
+  }
+});

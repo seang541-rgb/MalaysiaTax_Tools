@@ -122,6 +122,7 @@ describe("AI chat billing gate", () => {
     );
 
     expect(res.status).toBe(402);
+    expect(consumeCreditsMock).toHaveBeenCalledWith(expect.objectContaining({trialOnly:true}));
     await expect(res.json()).resolves.toEqual({
       error: {
         code: "INSUFFICIENT_CREDITS",

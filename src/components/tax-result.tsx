@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { TaxCalculationResult } from "@/engine/types";
 import { TaxPoster } from "./tax-poster";
+import { FilingChecklist } from "./filing-checklist";
+import { ResultFeedback } from "./result-feedback";
 import { Printer } from "lucide-react";
 
 import { TaxCalculationInput } from "@/engine/types";
@@ -125,7 +127,11 @@ export function TaxResult({ result, input }: TaxResultProps) {
             <Separator />
             <Row
               label={
-                result.balanceTaxPayable >= 0 ? t("underpaid") : t("overpaid")
+                result.balanceTaxPayable === 0
+                  ? t("matched")
+                  : result.balanceTaxPayable > 0
+                    ? t("underpaid")
+                    : t("overpaid")
               }
               value={formatRM(Math.abs(result.balanceTaxPayable))}
               bold
@@ -134,13 +140,18 @@ export function TaxResult({ result, input }: TaxResultProps) {
           </div>
         )}
 
+        {input && (
+          <FilingChecklist key={input.yearOfAssessment} input={input} />
+        )}
         {input && <EfilingGuide result={result} input={input} />}
 
         <p className="text-xs text-muted-foreground mt-4 p-3 bg-muted rounded-md">
           {t("disclaimer")}
         </p>
 
-        <SourceNote topic="personal" />
+        <SourceNote
+          topic={input?.yearOfAssessment === 2025 ? "personal2025" : "personal"}
+        />
 
         <div className="flex gap-3 mt-4 print:hidden">
           <button
@@ -158,6 +169,7 @@ export function TaxResult({ result, input }: TaxResultProps) {
             />
           )}
         </div>
+        <ResultFeedback />
       </CardContent>
     </Card>
   );

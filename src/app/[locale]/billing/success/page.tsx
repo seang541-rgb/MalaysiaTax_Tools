@@ -1,3 +1,4 @@
+import { VerifiedReturn } from "@/components/market-analytics";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -56,6 +57,7 @@ export default async function BillingSuccessPage({
 
   return (
     <div className="mx-auto max-w-2xl">
+      <VerifiedReturn/>
       <h1 className="text-3xl font-bold">{t("successTitle")}</h1>
       <p className="mt-3 text-muted-foreground">{t("successDesc")}</p>
       <div className="mt-6 flex flex-wrap gap-3">

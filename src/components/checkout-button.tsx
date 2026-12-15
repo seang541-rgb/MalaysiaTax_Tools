@@ -1,5 +1,6 @@
 "use client";
 
+import { trackMarket } from "@/lib/market-events";
 import { useRef, useState } from "react";
 import { AuthButton } from "./auth-button";
 import { ShoppingCart } from "lucide-react";
@@ -69,7 +70,8 @@ export function CheckoutButton({
       }
       const data = await readCheckoutResponse(res);
       if (!res.ok || !data?.url) throw Error("checkout");
-      attempt.current=null;
+      trackMarket("checkout_started");
+      attempt.current = null;
       window.location.href = data.url;
     } catch {
       setError(

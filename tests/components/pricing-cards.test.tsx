@@ -19,6 +19,7 @@ describe("PricingCards", () => {
     render(
       <PricingCards
         locale="en"
+        quantities={[0, 2, 0]}
         ctaLabel="Buy credits"
         checkoutNotice="You will be redirected to Stripe."
         disclaimerHref="/en/disclaimer"
@@ -26,9 +27,13 @@ describe("PricingCards", () => {
       />,
     );
 
-    expect(screen.getByText("Recommended")).toBeInTheDocument();
-    expect(screen.getByText("No subscription lock-in")).toBeInTheDocument();
-    expect(screen.getByText("Credits stay visible before each paid tool.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy credits pro" })).toBeInTheDocument();
+    expect(screen.getByText("Recommended × 2")).toBeInTheDocument();
+    expect(screen.getAllByText("No subscription lock-in")).toHaveLength(3);
+    expect(
+      screen.getByText("Credits stay visible before each paid tool."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Buy credits pro" }),
+    ).toBeInTheDocument();
   });
 });

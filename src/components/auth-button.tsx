@@ -1,5 +1,6 @@
 "use client";
 
+import { trackMarket } from "@/lib/market-events";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { LogIn, LogOut, X } from "lucide-react";
@@ -107,12 +108,38 @@ export function AuthButton({
     setError(null);
     setMessage(null);
 
-    if (mode === "forgotPassword") {
-      const locale = window.location.pathname.split("/")[1] || "en";
-      const nextPath = `/${locale}/account?reset_password=1`;
-      const result = await supabase.auth.resetPasswordForEmail(nextEmail, {
-        redirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(nextPath)}`,
-      });
+    try {
+      if (mode === "forgotPassword") {
+        const locale = window.location.pathname.split("/")[1] || "en";
+        const nextPath = `/${locale}/account?reset_password=1`;
+        const result = await supabase.auth.resetPasswordForEmail(nextEmail, {
+          redirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(nextPath)}`,
+        });
+
+        setSubmitting(false);
+
+        if (result.error) {
+          setError(authErrorMessage(result.error.message));
+          return;
+        }
+
+        setMessage(t("resetPasswordSent"));
+        return;
+      }
+
+      const result =
+        mode === "signIn"
+          ? await supabase.auth.signInWithPassword({
+              email: nextEmail,
+              password,
+            })
+          : await supabase.auth.signUp({
+              email: nextEmail,
+              password,
+              options: {
+                emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(window.location.pathname)}`,
+              },
+            });
 
       setSubmitting(false);
 
@@ -121,43 +148,24 @@ export function AuthButton({
         return;
       }
 
-      setMessage(t("resetPasswordSent"));
-      return;
+      trackMarket(mode === "signUp" ? "signup_requested" : "login_success");
+      if (mode === "signUp" && !result.data.session) {
+        setMessage(t("accountCreated"));
+        setPassword("");
+        return;
+      }
+
+      setEmail(result.data.user?.email ?? nextEmail);
+      closeAuthModal();
+
+      // Reload so the new Supabase session cookie reaches server routes
+      // (PaidFeatureGate, AI chat, etc.) without a stale 401 race.
+      window.location.reload();
+    } catch {
+      setError(t("authError"));
+    } finally {
+      setSubmitting(false);
     }
-
-    const result =
-      mode === "signIn"
-        ? await supabase.auth.signInWithPassword({
-            email: nextEmail,
-            password,
-          })
-        : await supabase.auth.signUp({
-            email: nextEmail,
-            password,
-            options: {
-              emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(window.location.pathname)}`,
-            },
-          });
-
-    setSubmitting(false);
-
-    if (result.error) {
-      setError(authErrorMessage(result.error.message));
-      return;
-    }
-
-    if (mode === "signUp" && !result.data.session) {
-      setMessage(t("accountCreated"));
-      setPassword("");
-      return;
-    }
-
-    setEmail(result.data.user?.email ?? nextEmail);
-    closeAuthModal();
-
-    // Reload so the new Supabase session cookie reaches server routes
-    // (PaidFeatureGate, AI chat, etc.) without a stale 401 race.
-    window.location.reload();
   }
 
   async function signOut() {

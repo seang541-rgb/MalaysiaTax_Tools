@@ -20,6 +20,7 @@ export interface TaxSourceEntry {
 
 export type TaxTopic =
   | "personal"
+  | "personal2025"
   | "corporate"
   | "sst"
   | "e-invoice"
@@ -34,7 +35,14 @@ export type TaxTopic =
   | "joint-assessment";
 
 export const TAX_SOURCES: Record<TaxTopic, TaxSourceEntry> = {
+  personal2025:{
+    verified:"2026-12",rulePeriod:"YA 2025",sources:[
+      {label:"HASiL · Tax rates",url:"https://www.hasil.gov.my/en/individual/individual-life-cycle/how-to-declare-income/tax-rate/"},
+      {label:"HASiL · Tax reliefs",url:"https://www.hasil.gov.my/en/individual/individual-life-cycle/how-to-declare-income/tax-reliefs/"}
+    ]
+  },
   personal: {
+    rulePeriod:"YA 2026",
     verified: "2026-12",
     sources: [
       { label: "Act 874 §§ 3(1), 6(a)(iii)", url: FINANCE_ACT_2025 + "#page=7" },

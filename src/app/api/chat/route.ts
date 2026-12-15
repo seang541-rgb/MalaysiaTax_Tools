@@ -128,6 +128,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json().catch(() => null)) as {
+      trialOnly?: boolean;
       messages?: unknown;
       locale?: unknown;
     } | null;
@@ -166,6 +167,7 @@ export async function POST(request: NextRequest) {
         userId: user.id,
         feature: "ai_tax_question",
         amount: aiCreditCost,
+        trialOnly: body?.trialOnly !== false,
         requestSummary: {
           route: "/api/chat",
           messageCount: sanitizedMessages.length,

@@ -8,7 +8,45 @@
     "calculator": "Tax Calculator",
     "about": "About"
   },
+  "documents": {
+    "title": "Filing checklist",
+    "intro": "Based on your inputs. Keep supporting records. Ticks stay on this page only. This independent estimator does not file returns.",
+    "ea": "EA/EC forms from every employer and total PCB withheld",
+    "payroll": "Actual EPF, SOCSO and EIS contributions",
+    "rent": "Rental agreements, rent received and eligible expenses",
+    "statements": "Dividend vouchers and other income statements where applicable",
+    "health": "Medical receipts and required certifications",
+    "family": "Eligibility records for family or disability claims and relevant receipts",
+    "insurance": "Relevant insurance, PRS or SSPN annual tax statements",
+    "housing": "Sale and purchase agreement and annual mortgage interest statement",
+    "zakat": "Official zakat receipts",
+    "receipts": "Itemised receipts for eligible purchases and courses",
+    "official": "File on the official HASiL portal"
+  },
   "calculator": {
+    "checkPcb": "Refund or tax due?",
+    "pcbHelp": "Enter annual amounts in RM. Find total PCB on your EA form. Include bonuses only once.",
+    "demoSalary": "Example salary RM5,000. Enter your own monthly pay above.",
+    "switchYear": "Changing the year clears relief claims. Keep income and PCB and continue?",
+    "extraPay": "Bonus subject to EPF",
+    "qualifiedSpend": "Eligible lifestyle expenses",
+    "receiptHelp": "Use eligible receipts only, e.g. books or internet. Relief capped at {cap}. Check your actual contributions in the full calculator.",
+    "saved": "Tax saved on this claim",
+    "refundEstimate": "Estimated refund",
+    "taxDue": "Estimated tax due",
+    "even": "PCB matches tax",
+    "enterPcb": "Enter PCB to see your balance. Enter 0 if none was withheld.",
+    "enterSalary": "Enter a monthly salary first.",
+    "scope": "Quick mode uses salary, bonus and the reliefs shown here. Other entries stay in the full calculator.",
+    "actualExpense": "Enter actual eligible spending. Selecting an expense adds RM0 until you enter an amount.",
+    "perChild": "Amount per child",
+    "helpful": "Was this estimate useful?",
+    "yesUseful": "Yes",
+    "unclear": "Hard to understand",
+    "missing": "Missing a relief",
+    "mismatch": "Different from my figures",
+    "feedbackThanks": "Thank you.",
+    "contact": "Email support without personal or tax details",
     "family": "Income & family",
     "free": "Free estimate, no sign-up required",
     "ask": "Ask the AI tax assistant",
@@ -18,7 +56,7 @@
     "less": "One fewer child",
     "more": "One more child",
     "annualPcb": "Annual PCB paid (EA form)",
-    "estimateNote": "Resident estimate · check with HASiL before filing.",
+    "estimateNote": "Independent estimate for residents. MYTax is not affiliated with HASiL.",
     "assumptions": "Assumes 12 months, EPF 11% up to RM4,000 and estimated SOCSO/EIS up to RM350. Use actual figures in full mode.",
     "title": "Personal Income Tax Calculator",
     "subtitle": "Calculate your Malaysia personal income tax",
@@ -61,12 +99,12 @@
     "daysLeft": "{days} days left",
     "today": "Due today",
     "nextYear": "next year",
-    "nextLabel": "Next deadline",
+    "nextLabel": "Indicative deadline",
     "viewAll": "View all",
     "collapse": "Collapse",
     "einvoicePrompt": "Not sure when e-Invoice applies to you?",
     "einvoiceLink": "Check here",
-    "note": "Form BE is for employment income; Form B is for business income (sole proprietor). Companies file Form C within 7 months of their financial year-end."
+    "note": "Planning dates only. Online extensions depend on the annual HASiL filing programme. Check the latest dates before filing."
   },
   "whoami": {
     "title": "Not sure where to start?",
@@ -168,6 +206,7 @@
     "parents_medical": "Parents and grandparents, eligible treatment and care excluding screening"
   },
   "results": {
+    "matched": "PCB matches tax",
     "title": "Tax Calculation Results",
     "grossIncome": "Income after dividend threshold",
     "totalReliefs": "Total Reliefs",
@@ -382,11 +421,21 @@
     "close": "Close"
   },
   "pricing": {
+    "plan": "How many credits do I need?",
+    "perUse": "{n, plural, one {# credit} other {# credits}} per use",
+    "planHint": "Plan paid usage after free trials. Enter how many times you expect to use each tool.",
+    "questions": "AI answers",
+    "tools": "Advanced tools (e.g. joint assessment)",
+    "batch": "Batch PCB runs",
+    "required": "{n} credits needed",
+    "zero": "No purchase needed",
+    "planResult": "Lowest cost: RM{price} for {credits} credits",
+    "planNote": "Excludes existing balance. Packs are bought separately.",
     "title": "Pricing",
     "subtitle": "Buy credits for AI tax help and advanced business tools.",
     "checkoutNotice": "By purchasing credits, you acknowledge that MYTax calculations and AI responses are for reference only and are not a substitute for professional tax advice. See the full disclaimer.",
     "buy": "Buy credits",
-    "freeNote": "Personal tax and basic PCB estimates are free. New accounts share 5 free uses across AI and advanced tools. Credits apply afterwards."
+    "freeNote": "Personal income tax and basic PCB estimates stay free. New accounts share 5 free uses across AI and advanced tools. Packs are one-time purchases with no auto-renewal."
   },
   "billing": {
     "successTitle": "Payment received",
@@ -410,6 +459,8 @@
     "passwordUpdateFailed": "Unable to update password. Please try again."
   },
   "paidGate": {
+    "errorTitle": "Balance unavailable",
+    "errorDesc": "Check your connection and retry. No credits were used.",
     "checkingTitle": "Checking credits",
     "checkingDesc": "Please wait a moment.",
     "authTitle": "Sign in required",
@@ -420,6 +471,10 @@
     "retry": "Check again"
   },
   "creditUse": {
+    "unknown": "We could not confirm the charge. Check your account before retrying.",
+    "missing": "You need {cost} credits. Available: {balance}.",
+    "available": "{count} free uses left",
+    "viewAccount": "Check account",
     "tryOnce": "Use 1 free trial",
     "unlockTitle": "Unlock this tool",
     "useCredits": "Use {credits} credits",
@@ -429,7 +484,7 @@
     "failed": "Unable to deduct credits. Please try again."
   },
   "sourceNote": {
-    "verified": "Rates verified as of {date}",
+    "verified": "Sources reviewed {date}",
     "sourceLabel": "Source",
     "appliesTo": "Applies to {period}",
     "reviewedLabel": {
@@ -825,6 +880,10 @@
     "disclaimer": "Incentive rates, periods and conditions change with each Budget and are project-specific. This is a starting point only — engage MIDA/MDEC or a licensed tax advisor before committing to an investment structure."
   },
   "aiTax": {
+    "trialCost": "Uses 1 free trial · {count} remaining",
+    "paidCost": "This answer costs 1 credit",
+    "refreshBalance": "Refresh balance",
+    "balanceError": "Balance unavailable. Sending is paused.",
     "pageTitle": "AI Tax Assistant",
     "pageSubtitle": "Ask me anything about Malaysia taxes — personal, corporate, EPF, SOCSO, SST and more",
     "disclaimerNoticeTitle": "Before you start",
@@ -847,11 +906,11 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Updated 13 December 2026",
+    "lastUpdated": "Updated 15 December 2026",
     "collectTitle": "Information We Collect",
     "collectDesc": "Calculators run in your browser. Accounts use email and authentication details. AI questions are sent to the AI service. Avoid entering tax IDs or identifying documents.",
     "useTitle": "How We Use Information",
-    "useDesc": "We may collect anonymous usage analytics (page views, feature usage) to improve the service. No personally identifiable information is collected through analytics.",
+    "useDesc": "We measure feature use and optional feedback categories. These events exclude financial amounts, questions, email addresses and transaction IDs. We may store a TikTok or Xiaohongshu source label in this tab until the session ends.",
     "storageTitle": "Data Storage",
     "storageDesc": "Supabase stores account, trial, credit, purchase and usage records. AI diagnostics include user ID and tool metadata. Shared results and older links can expose your figures to recipients.",
     "cookiesTitle": "Cookies",

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { PricingCards } from "@/components/pricing-cards";
+import { UsagePlanner } from "@/components/usage-planner";
+
 import { PricingTrustPanel } from "@/components/pricing-trust-panel";
 
 export async function generateMetadata({
@@ -32,7 +33,7 @@ export default async function PricingPage({
         <h1>{t("title")}</h1>
         <p>{t("freeNote")}</p>
       </section>
-      <PricingCards
+      <UsagePlanner
         locale={locale}
         ctaLabel={t("buy")}
         checkoutNotice={t("checkoutNotice")}

@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AiTaxWorkspace } from "@/components/ai-tax-workspace";
 import { PaidFeatureGate } from "@/components/paid-feature-gate";
-import { TaxChat } from "@/components/tax-chat";
+import { MeteredChat } from "@/components/metered-chat";
 
 export async function generateMetadata({
   params,
@@ -118,7 +118,7 @@ export default function AiTaxPage() {
       prompts={workspaceCopy.prompts}
     >
       <PaidFeatureGate>
-        <TaxChat />
+        <MeteredChat />
       </PaidFeatureGate>
     </AiTaxWorkspace>
   );

@@ -708,3 +708,19 @@
 .gate-login > button:hover {
   background: transparent;
 }
+
+.settlement summary {
+  display:flex;align-items:center;gap:.55rem;min-height:3em;
+  font-size:.94em;color:var(--primary);font-weight:650;cursor:pointer;
+}
+.settlement summary::-webkit-details-marker{display:none}
+.settlement svg{flex-shrink:0}
+.settlement summary svg:last-child{margin-left:auto}
+.settlement[open] summary svg:last-child{transform:rotate(180deg)}
+.settlement + .full-button{margin-top:.35em}
+@media(min-width: 901px){
+  .estimator:has(.settlement[open]) .skyline{
+    background-size:100% auto;
+    background-color:#031535;
+  }
+}

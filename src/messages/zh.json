@@ -8,7 +8,45 @@
     "calculator": "税务计算器",
     "about": "关于"
   },
+  "documents": {
+    "title": "报税资料清单",
+    "intro": "根据本次输入列出，实际要求请以税局为准。勾选仅在本页有效。本站是独立估算工具，不代办报税。",
+    "ea": "所有雇主的 EA／EC 表及全年 PCB 扣缴记录",
+    "payroll": "EPF、SOCSO 及 EIS 实际供款记录",
+    "rent": "租约、租金收入及合资格开支凭证",
+    "statements": "股息凭单及相关其他收入证明",
+    "health": "医疗收据及所需证明",
+    "family": "配偶、子女或残障相关资格文件及收据",
+    "insurance": "适用的保费、PRS 或 SSPN 年度税务证明",
+    "housing": "首房买卖合约及房贷年度利息证明",
+    "zakat": "天课官方收据",
+    "receipts": "合资格消费或课程的明细收据",
+    "official": "前往 HASiL 官方报税网站"
+  },
   "calculator": {
+    "checkPcb": "会退税，还是要补税？",
+    "pcbHelp": "以下填全年金额（RM）。PCB 可在 EA 表查到。已计入工资的花红请勿重复填。",
+    "demoSalary": "当前按示例月薪 RM5,000 估算，请先在上方填写自己的月薪。",
+    "switchYear": "切换课税年会清除减免项目，保留收入和 PCB。确定继续吗？",
+    "extraPay": "须缴 EPF 的花红",
+    "qualifiedSpend": "合资格生活方式开支",
+    "receiptHelp": "只填有凭证且合资格的开支，如书籍、网络费，减免上限 {cap}。请在完整计算中核对实际供款。",
+    "saved": "此项预计节税",
+    "refundEstimate": "预计可退",
+    "taxDue": "预计需补",
+    "even": "已缴金额刚好抵税",
+    "enterPcb": "输入全年 PCB 查看差额。没有预扣请填 0。",
+    "enterSalary": "请先填写月薪。",
+    "scope": "快捷估算仅计算薪资、花红与这里列出的减免。其他资料保留在完整计算里。",
+    "actualExpense": "请填实际合资格开支。仅勾选开支项目不会自动按上限抵扣。",
+    "perChild": "每名子女的金额",
+    "helpful": "这个估算帮到你了吗？",
+    "yesUseful": "有帮助",
+    "unclear": "看不懂结果",
+    "missing": "缺少减免项",
+    "mismatch": "和我的数字不符",
+    "feedbackThanks": "谢谢你的反馈。",
+    "contact": "联系支持，请勿附上个人或税务资料",
     "family": "收入与家庭",
     "free": "免费估算，无需注册",
     "ask": "询问 AI 税务助手",
@@ -18,7 +56,7 @@
     "less": "减少一名子女",
     "more": "增加一名子女",
     "annualPcb": "全年已缴 PCB（EA 表）",
-    "estimateNote": "居民个税估算 · 申报前请核对 HASiL 规定。",
+    "estimateNote": "马来西亚居民独立估算工具，与 HASiL 官方无隶属关系。",
     "assumptions": "按 12 个月估算，EPF 11%（最高 RM4,000），SOCSO/EIS 按工资估算（最高 RM350）。详细模式可填实际金额。",
     "title": "个人所得税计算器",
     "subtitle": "计算您的马来西亚个人所得税",
@@ -61,12 +99,12 @@
     "daysLeft": "还剩 {days} 天",
     "today": "今天截止",
     "nextYear": "明年",
-    "nextLabel": "下个截止",
+    "nextLabel": "预计截止日",
     "viewAll": "查看全部",
     "collapse": "收起",
     "einvoicePrompt": "不确定电子发票何时轮到你？",
     "einvoiceLink": "点这里查",
-    "note": "BE 表用于就业收入；B 表用于营业收入（独资）。公司须在财政年度结束后 7 个月内提交 C 表。"
+    "note": "日期仅作规划参考，电子报税宽限期以税局当年公布的报税计划为准。申报前请核对。"
   },
   "whoami": {
     "title": "不知道从哪开始？",
@@ -168,6 +206,7 @@
     "parents_medical": "父母及祖父母的合资格治疗和护理（不含下列体检）"
   },
   "results": {
+    "matched": "预扣与应缴相符",
     "title": "税务计算结果",
     "grossIncome": "收入合计（已扣除股息免税额）",
     "totalReliefs": "总减免",
@@ -382,11 +421,21 @@
     "close": "关闭"
   },
   "pricing": {
+    "plan": "我需要多少积分？",
+    "perUse": "每次 {n} 积分",
+    "planHint": "按免费体验用完后的计划用量填写，每项填预计使用次数。",
+    "questions": "AI 回答",
+    "tools": "高级工具（如夫妻评税）",
+    "batch": "批量 PCB 计算",
+    "required": "预计需要 {n} 积分",
+    "zero": "无需购买",
+    "planResult": "最低组合价 RM{price}，共 {credits} 积分",
+    "planNote": "未扣除现有余额。不同套餐需分次购买。",
     "title": "积分价格",
     "subtitle": "购买积分，用于 AI 税务助手和高级企业工具。",
     "checkoutNotice": "购买积分即表示您理解 MYTax 的计算和 AI 回答仅供参考，不能替代专业税务建议。完整条款见免责声明。",
     "buy": "购买积分",
-    "freeNote": "个人税与基础 PCB 估算永久免费。新账户可在 AI 和高级工具间共用 5 次免费体验，用完后按次扣积分。"
+    "freeNote": "个人税与基础 PCB 估算永久免费。新账户在 AI 和高级工具间共享 5 次免费体验。积分按需购买，不自动续费。"
   },
   "billing": {
     "successTitle": "付款已收到",
@@ -410,6 +459,8 @@
     "passwordUpdateFailed": "无法更新密码，请再试一次。"
   },
   "paidGate": {
+    "errorTitle": "暂时查不到余额",
+    "errorDesc": "请检查网络后重试。本次查询没有扣费。",
     "checkingTitle": "正在检查积分",
     "checkingDesc": "请稍等。",
     "authTitle": "需要先登录",
@@ -420,6 +471,10 @@
     "retry": "重新检查"
   },
   "creditUse": {
+    "unknown": "暂时无法确认扣款。请先查账户记录，再决定是否重试。",
+    "missing": "需要 {cost} 积分，目前有 {balance} 积分。",
+    "available": "剩余 {count} 次免费体验",
+    "viewAccount": "查看账户",
     "tryOnce": "使用 1 次免费体验",
     "unlockTitle": "解锁此工具",
     "useCredits": "使用 {credits} 积分",
@@ -429,7 +484,7 @@
     "failed": "无法扣除积分，请再试一次。"
   },
   "sourceNote": {
-    "verified": "税率核实于 {date}",
+    "verified": "资料复核于 {date}",
     "sourceLabel": "来源",
     "appliesTo": "适用于 {period}",
     "reviewedLabel": {
@@ -825,6 +880,10 @@
     "disclaimer": "优惠的税率、期限和条件随每年财政预算案变动，且因项目而异。这只是起点 — 在确定投资架构前请与 MIDA/MDEC 或持牌税务顾问洽谈。"
   },
   "aiTax": {
+    "trialCost": "本次用 1 次免费体验，剩余 {count} 次",
+    "paidCost": "本次回答将扣 1 积分",
+    "refreshBalance": "刷新余额",
+    "balanceError": "暂时无法读取余额，已暂停发送。",
     "pageTitle": "AI 税务助手",
     "pageSubtitle": "问我任何关于马来西亚税务的问题 — 个人税、企业税、EPF、SOCSO、SST 等",
     "disclaimerNoticeTitle": "使用前请知悉",
@@ -847,11 +906,11 @@
   },
   "privacy": {
     "title": "隐私政策",
-    "lastUpdated": "更新于 2026 年 12 月 13 日",
+    "lastUpdated": "更新于 2026 年 12 月 15 日",
     "collectTitle": "我们收集的信息",
     "collectDesc": "计算器在浏览器中运行。账户使用电邮及身份验证资料。AI 问题会发送给 AI 服务商，请勿输入税号或身份证件资料。",
     "useTitle": "信息使用方式",
-    "useDesc": "我们可能会收集匿名使用分析数据（页面浏览量、功能使用情况）以改善服务。分析不会收集任何可识别个人身份的信息。",
+    "useDesc": "我们统计功能使用和自愿反馈的类别。这些事件不包含金额、提问内容、电邮或交易编号。当前标签页可能暂存 TikTok 或小红书来源标记，会话结束后清除。",
     "storageTitle": "数据存储",
     "storageDesc": "Supabase 保存账户、试用、积分、购买及使用记录。AI 诊断信息包含用户编号和工具元数据。分享的结果和旧链接可能向接收者透露财务数字。",
     "cookiesTitle": "Cookie",
